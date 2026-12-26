@@ -24,27 +24,40 @@ enum StatusPagamento {
 }
 
 model Usuario {
-  id        String   @id @default(cuid())
-  nome      String
-  email     String   @unique
-  senhaHash String
-  perfil    Perfil
-  casal     Casal?
-  criadoEm  DateTime @default(now())
+  id             String   @id @default(cuid())
+  nome           String
+  email          String   @unique
+  senhaHash      String
+  perfil         Perfil
+  // true enquanto usa a senha inicial gerada pelo admin (v2):
+  // a tela de login oferece trocar essa senha no primeiro acesso.
+  primeiroAcesso Boolean  @default(true)
+  casal          Casal?
+  criadoEm       DateTime @default(now())
 
-  pagamentosConfirmados Pagamento[] @relation("PagamentoConfirmadoPor")
-  despesasLancadas      Despesa[]   @relation("DespesaLancadaPor")
+  pagamentosConfirmados Pagamento[]         @relation("PagamentoConfirmadoPor")
+  despesasLancadas      Despesa[]           @relation("DespesaLancadaPor")
+  notificacoesLidas     NotificacaoLeitura[]
 }
 
 model Casal {
-  id         String           @id @default(cuid())
-  nome       String
-  ativo      Boolean          @default(true)
-  usuarioId  String           @unique
-  usuario    Usuario          @relation(fields: [usuarioId], references: [id])
-  pagamentos Pagamento[]
-  lanches    AnotacaoLanche[]
-  criadoEm   DateTime         @default(now())
+  id             String           @id @default(cuid())
+  nome           String
+  ativo          Boolean          @default(true)
+  usuarioId      String           @unique
+  usuario        Usuario          @relation(fields: [usuarioId], references: [id])
+  pagamentos     Pagamento[]
+  lanches        AnotacaoLanche[]
+  // Personalização/apresentação (v2): um login por casal mantido;
+  // nomes e fotos alimentam saudação e apresentação no app.
+  nomeUsuario    String?
+  nomeConjuge    String?
+  fotoUsuarioRef String? // arquivo validado, leitura por rota protegida
+  fotoConjugeRef String?
+  cestas         CestaLanche[]
+  alergias       MensagemAlergia[] @relation("AlergiaRemetente")
+  notificacoes   Notificacao[]
+  criadoEm       DateTime         @default(now())
 }
 
 model Mensalidade {
@@ -107,4 +120,83 @@ model AnotacaoLanche {
   @@unique([casalId, ano, mes])
   // Sem valor, sem status, sem relação com Pagamento/Despesa:
   // lanche é livre, pessoal, combinado por fora e nunca entra no saldo.
+}
+
+// ---- v2 (26/12/2026): cesta de lanche, alergia e notificações ----
+
+enum StatusCestaLanche {
+  RASCUNHO
+  PUBLICADA
+}
+
+model CestaLanche {
+  id          String            @id @default(cuid())
+  casalId     String
+  ano         Int
+  mes         Int
+  status      StatusCestaLanche @default(RASCUNHO)
+  publicadaEm DateTime?
+  criadoEm    DateTime          @default(now())
+  atualizadoEm DateTime         @updatedAt
+
+  casal    Casal             @relation(fields: [casalId], references: [id])
+  itens    ItemCestaLanche[]
+  alergias MensagemAlergia[]
+
+  @@unique([casalId, ano, mes]) // uma cesta por casal por mês
+  @@index([ano, mes, status])
+  // Sem valor/preço/status de pagamento: lanche nunca entra no saldo.
+}
+
+model ItemCestaLanche {
+  id        String   @id @default(cuid())
+  cestaId   String
+  categoria String // Salgados, Doces, Frutas, Bebidas, Pães, Saudável
+  texto     String
+  criadoEm  DateTime @default(now())
+
+  cesta CestaLanche @relation(fields: [cestaId], references: [id], onDelete: Cascade)
+}
+
+model MensagemAlergia {
+  id                String   @id @default(cuid())
+  cestaId           String
+  casalRemetenteId  String
+  texto             String
+  criadoEm          DateTime @default(now())
+
+  cesta          CestaLanche @relation(fields: [cestaId], references: [id], onDelete: Cascade)
+  casalRemetente Casal       @relation("AlergiaRemetente", fields: [casalRemetenteId], references: [id])
+
+  @@index([cestaId])
+}
+
+model Notificacao {
+  id            String   @id @default(cuid())
+  tipo          String // CESTA_PUBLICADA, ALERGIA, PAGAMENTO_CONFIRMADO, PAGAMENTO_RECUSADO, LEMBRETE...
+  titulo        String
+  texto         String
+  href          String?
+  // Destino: um casal específico OU todos de um perfil (ex.: admins).
+  casalId       String?
+  perfilDestino Perfil?
+  criadoEm      DateTime @default(now())
+
+  casal    Casal?              @relation(fields: [casalId], references: [id])
+  leituras NotificacaoLeitura[]
+
+  @@index([casalId, criadoEm])
+  @@index([perfilDestino, criadoEm])
+}
+
+model NotificacaoLeitura {
+  id            String   @id @default(cuid())
+  notificacaoId String
+  usuarioId     String
+  lidaEm        DateTime @default(now())
+
+  notificacao Notificacao @relation(fields: [notificacaoId], references: [id], onDelete: Cascade)
+  usuario     Usuario     @relation(fields: [usuarioId], references: [id])
+
+  @@unique([notificacaoId, usuarioId])
 }

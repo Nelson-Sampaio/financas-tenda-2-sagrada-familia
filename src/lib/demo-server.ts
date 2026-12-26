@@ -15,13 +15,18 @@ export interface CasalDemo {
   nome: string;
   email: string;
   ativo: boolean;
-  /** só para casais cadastrados na demo; nunca exibido */
   senhaHash?: string;
+  nomeUsuario?: string | null;
+  nomeConjuge?: string | null;
+  fotoUsuarioRef?: string | null;
+  fotoConjugeRef?: string | null;
 }
 
 export interface PagamentoDemo {
   id: string;
   casalId: string;
+  ano: number;
+  mes: number;
   status: StatusPagamento;
   valorCentavos: number;
   motivoRecusa: string | null;
@@ -49,11 +54,51 @@ export interface AnotacaoLancheDemo {
   texto: string;
 }
 
+export interface ItemCestaDemo {
+  id: string;
+  categoria: string;
+  texto: string;
+}
+
+export interface CestaDemo {
+  id: string;
+  casalId: string;
+  ano: number;
+  mes: number;
+  status: "RASCUNHO" | "PUBLICADA";
+  publicadaEm: Date | null;
+  itens: ItemCestaDemo[];
+}
+
+export interface MensagemAlergiaDemo {
+  id: string;
+  cestaId: string;
+  casalRemetenteId: string;
+  texto: string;
+  criadoEm: Date;
+}
+
+export interface NotificacaoDemo {
+  id: string;
+  tipo: string;
+  titulo: string;
+  texto: string;
+  href: string | null;
+  casalId: string | null;
+  perfilDestino: "ADMIN" | "CASAL" | null;
+  criadoEm: Date;
+  lidaPor: string[];
+}
+
 export interface EstadoDemo {
   casais: CasalDemo[];
   pagamentos: PagamentoDemo[];
   despesas: DespesaDemo[];
   lanches: AnotacaoLancheDemo[];
+  cestas: CestaDemo[];
+  alergias: MensagemAlergiaDemo[];
+  notificacoes: NotificacaoDemo[];
+  senhasDemo: Record<string, string>;
   proximoId: number;
 }
 
@@ -61,10 +106,18 @@ const globalDemo = globalThis as unknown as {
   estadoDemoTenda2: EstadoDemo | undefined;
 };
 
+export function mesReferenciaAtual(agora = new Date()) {
+  return { ano: agora.getFullYear(), mes: agora.getMonth() + 1 };
+}
+
+export function deslocarMes(ano: number, mes: number, deslocamento: number) {
+  const indice = ano * 12 + (mes - 1) + deslocamento;
+  return { ano: Math.floor(indice / 12), mes: (indice % 12) + 1 };
+}
+
 function estadoInicial(): EstadoDemo {
   const agora = new Date();
-  const ano = agora.getFullYear();
-  const mes = agora.getMonth() + 1;
+  const { ano, mes } = mesReferenciaAtual(agora);
   const nomes = [
     "Maria e Carlos (exemplo)",
     "Ana e Pedro (exemplo)",
@@ -76,15 +129,17 @@ function estadoInicial(): EstadoDemo {
     nome: nomes[i] ?? `Casal Exemplo ${i + 1} (dev)`,
     email: i === 0 ? "casal@exemplo.local" : `casal${i + 1}@exemplo.local`,
     ativo: true,
+    nomeUsuario: i === 0 ? "Maria" : i === 1 ? "Ana" : null,
+    nomeConjuge: i === 0 ? "Carlos" : i === 1 ? "Pedro" : null,
   }));
-  // 17 confirmados, 2 aguardando (o casal demo e outro exemplo),
-  // 1 pendente: arrecadado R$ 850, saldo R$ 650 após babá de R$ 200.
   const pagamentos: PagamentoDemo[] = casais.map((casal, i) => {
     const status: StatusPagamento =
       i <= 1 ? "AGUARDANDO" : i <= 18 ? "CONFIRMADO" : "PENDENTE";
     return {
       id: `demo-pagamento-${i + 1}`,
       casalId: casal.id,
+      ano,
+      mes,
       status,
       valorCentavos: VALOR_MENSALIDADE_CENTAVOS,
       motivoRecusa: null,
@@ -94,26 +149,91 @@ function estadoInicial(): EstadoDemo {
       confirmadoPorNome: status === "CONFIRMADO" ? "Admin Exemplo (dev)" : null,
     };
   });
+  const confirmadosPorMesFechado = [18, 19, 17];
+  const despesas: DespesaDemo[] = [
+    {
+      id: "demo-despesa-baba",
+      ano,
+      mes,
+      descricao: "Babá — reuniões do mês (exemplo)",
+      valorCentavos: 20000,
+      dataPagamento: new Date(ano, mes - 1, 10),
+      lancadoPorNome: "Admin Exemplo (dev)",
+    },
+  ];
+  confirmadosPorMesFechado.forEach((confirmados, indice) => {
+    const ref = deslocarMes(ano, mes, -(indice + 1));
+    casais.forEach((casal, i) => {
+      const confirmado = i < confirmados;
+      const recusadoDemo = casal.id === "demo-casal-1" && indice === 2;
+      pagamentos.push({
+        id: `demo-pagamento-${ref.ano}-${ref.mes}-${i + 1}`,
+        casalId: casal.id,
+        ano: ref.ano,
+        mes: ref.mes,
+        status: recusadoDemo
+          ? "RECUSADO"
+          : confirmado
+            ? "CONFIRMADO"
+            : "PENDENTE",
+        valorCentavos: VALOR_MENSALIDADE_CENTAVOS,
+        motivoRecusa: recusadoDemo ? "Comprovante ilegível (exemplo)" : null,
+        comprovanteRef: null,
+        enviadoEm: null,
+        confirmadoEm: confirmado && !recusadoDemo ? agora : null,
+        confirmadoPorNome:
+          confirmado && !recusadoDemo ? "Admin Exemplo (dev)" : null,
+      });
+    });
+    despesas.push({
+      id: `demo-despesa-baba-${ref.ano}-${ref.mes}`,
+      ano: ref.ano,
+      mes: ref.mes,
+      descricao: "Babá — reuniões do mês (exemplo)",
+      valorCentavos: 20000,
+      dataPagamento: new Date(ref.ano, ref.mes - 1, 10),
+      lancadoPorNome: "Admin Exemplo (dev)",
+    });
+  });
   return {
     casais,
     pagamentos,
-    despesas: [
-      {
-        id: "demo-despesa-baba",
-        ano,
-        mes,
-        descricao: "Babá — reuniões do mês (exemplo)",
-        valorCentavos: 20000,
-        dataPagamento: new Date(ano, mes - 1, 10),
-        lancadoPorNome: "Admin Exemplo (dev)",
-      },
-    ],
-    // Lanche fictício de exemplo: livre, por fora, fora do saldo.
+    despesas,
     lanches: [
       { id: "demo-lanche-1", casalId: "demo-casal-2", ano, mes, texto: "Bolo de cenoura (exemplo)" },
       { id: "demo-lanche-2", casalId: "demo-casal-3", ano, mes, texto: "Suco de laranja (exemplo)" },
       { id: "demo-lanche-3", casalId: "demo-casal-4", ano, mes, texto: "Frutas picadas (exemplo)" },
     ],
+    cestas: [
+      {
+        id: "demo-cesta-1",
+        casalId: "demo-casal-2",
+        ano,
+        mes,
+        status: "PUBLICADA",
+        publicadaEm: agora,
+        itens: [
+          { id: "demo-item-1", categoria: "Salgados", texto: "Cachorro-quente (exemplo)" },
+          { id: "demo-item-2", categoria: "Doces", texto: "Bolo de cenoura (exemplo)" },
+          { id: "demo-item-3", categoria: "Bebidas", texto: "Suco de laranja (exemplo)" },
+        ],
+      },
+    ],
+    alergias: [],
+    notificacoes: [
+      {
+        id: "demo-notificacao-1",
+        tipo: "CESTA_PUBLICADA",
+        titulo: "Cesta de lanche publicada",
+        texto: "Ana e Pedro (exemplo) publicaram a cesta de lanche da reunião. Toque para ver os itens.",
+        href: "/painel/lanche/cesta/demo-cesta-1",
+        casalId: "demo-casal-1",
+        perfilDestino: null,
+        criadoEm: agora,
+        lidaPor: [],
+      },
+    ],
+    senhasDemo: {},
     proximoId: 100,
   };
 }
@@ -123,13 +243,21 @@ export function estadoDemo(): EstadoDemo {
   return globalDemo.estadoDemoTenda2;
 }
 
-export function pagamentoDemoDoCasal(casalId: string): PagamentoDemo {
+export function pagamentoDemoDoCasalNoMes(
+  casalId: string,
+  ano: number,
+  mes: number,
+): PagamentoDemo {
   const estado = estadoDemo();
-  let pagamento = estado.pagamentos.find((p) => p.casalId === casalId);
+  let pagamento = estado.pagamentos.find(
+    (p) => p.casalId === casalId && p.ano === ano && p.mes === mes,
+  );
   if (!pagamento) {
     pagamento = {
       id: `demo-pagamento-${estado.proximoId++}`,
       casalId,
+      ano,
+      mes,
       status: "PENDENTE",
       valorCentavos: VALOR_MENSALIDADE_CENTAVOS,
       motivoRecusa: null,
@@ -141,4 +269,13 @@ export function pagamentoDemoDoCasal(casalId: string): PagamentoDemo {
     estado.pagamentos.push(pagamento);
   }
   return pagamento;
+}
+
+export function pagamentoDemoDoCasal(casalId: string): PagamentoDemo {
+  const { ano, mes } = mesReferenciaAtual();
+  return pagamentoDemoDoCasalNoMes(casalId, ano, mes);
+}
+
+export function pagamentosDemoDoMes(ano: number, mes: number) {
+  return estadoDemo().pagamentos.filter((p) => p.ano === ano && p.mes === mes);
 }

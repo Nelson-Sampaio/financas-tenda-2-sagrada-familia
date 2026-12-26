@@ -5,14 +5,9 @@
  * Nunca importar em componente cliente.
  */
 import { demoDevAtivo } from "./auth-server";
-import { estadoDemo, pagamentoDemoDoCasal } from "./demo-server";
+import { estadoDemo, pagamentoDemoDoCasal, pagamentosDemoDoMes } from "./demo-server";
 import { montarVisaoPainel, type DadosPainel, type VisaoPainel } from "./painel";
-import { VALOR_MENSALIDADE_CENTAVOS, type StatusPagamento } from "./regras";
-
-function mesAnterior(ano: number, mes: number, voltar: number) {
-  const indice = ano * 12 + (mes - 1) - voltar;
-  return { ano: Math.floor(indice / 12), mes: (indice % 12) + 1 };
-}
+import type { StatusPagamento } from "./regras";
 
 /**
  * Demonstração fictícia espelhando as referências v2:
@@ -27,29 +22,22 @@ function dadosDemo(casalId: string | null, agora: Date): DadosPainel {
   const meuId = casalId ?? "demo-casal-1";
   const estado = estadoDemo();
   const meuPagamento = pagamentoDemoDoCasal(meuId);
-  const historicoAtual = {
-    ano,
-    mes,
-    status: meuPagamento.status,
-    valorCentavos: meuPagamento.valorCentavos,
-    motivoRecusa: meuPagamento.motivoRecusa,
-  };
   return {
     ano,
     mes,
     meuPagamento: casalId ? meuPagamento : null,
-    pagamentos: estado.pagamentos,
+    pagamentos: pagamentosDemoDoMes(ano, mes),
     despesas: estado.despesas.filter((d) => d.ano === ano && d.mes === mes),
     casais: estado.casais,
-    historico:
-      meuId === "demo-casal-1"
-        ? [
-            historicoAtual,
-            { ...mesAnterior(ano, mes, 1), status: "CONFIRMADO" as StatusPagamento, valorCentavos: VALOR_MENSALIDADE_CENTAVOS, motivoRecusa: null },
-            { ...mesAnterior(ano, mes, 2), status: "CONFIRMADO" as StatusPagamento, valorCentavos: VALOR_MENSALIDADE_CENTAVOS, motivoRecusa: null },
-            { ...mesAnterior(ano, mes, 3), status: "RECUSADO" as StatusPagamento, valorCentavos: VALOR_MENSALIDADE_CENTAVOS, motivoRecusa: "Comprovante ilegível (exemplo)" },
-          ]
-        : [historicoAtual],
+    historico: estado.pagamentos
+      .filter((p) => p.casalId === meuId)
+      .map((p) => ({
+        ano: p.ano,
+        mes: p.mes,
+        status: p.status,
+        valorCentavos: p.valorCentavos,
+        motivoRecusa: p.motivoRecusa,
+      })),
     demonstracao: true,
   };
 }

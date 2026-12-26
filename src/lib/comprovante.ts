@@ -103,3 +103,67 @@ export function tipoDaReferencia(ref: string): TipoComprovante | null {
   if (!referenciaComprovanteValida(ref)) return null;
   return ref.split(".").pop() as TipoComprovante;
 }
+
+/* ---------------- Valor digitado do Pix (v2) ----------------
+ * O casal digita o valor e o sistema informa acima/abaixo; nesta
+ * versão só é aceito o valor definido pelo admin. */
+
+export type ComparacaoValorPix = "IGUAL" | "ACIMA" | "ABAIXO" | "INVALIDO";
+
+export function compararValorPix(
+  valorDigitadoCentavos: number | null,
+  valorDefinidoCentavos: number,
+): ComparacaoValorPix {
+  if (
+    valorDigitadoCentavos === null ||
+    !Number.isInteger(valorDigitadoCentavos) ||
+    valorDigitadoCentavos <= 0
+  ) {
+    return "INVALIDO";
+  }
+  if (valorDigitadoCentavos === valorDefinidoCentavos) return "IGUAL";
+  return valorDigitadoCentavos > valorDefinidoCentavos ? "ACIMA" : "ABAIXO";
+}
+
+export function mensagemValorPix(
+  comparacao: ComparacaoValorPix,
+  valorDefinidoFormatado: string,
+): string {
+  switch (comparacao) {
+    case "IGUAL":
+      return `Valor confere com a contribuição definida: ${valorDefinidoFormatado}.`;
+    case "ACIMA":
+      return `Esse valor está acima do definido pelo administrador (${valorDefinidoFormatado}). Nesta versão só é aceito o valor definido.`;
+    case "ABAIXO":
+      return `Esse valor está abaixo do definido pelo administrador (${valorDefinidoFormatado}). Nesta versão só é aceito o valor definido.`;
+    default:
+      return `Digite o valor da contribuição. O valor definido pelo administrador é ${valorDefinidoFormatado}.`;
+  }
+}
+
+/* ---------------- Foto de perfil (v2) ----------------
+ * Mesma validação por assinatura real, só imagens (sem PDF). */
+
+export type TipoFoto = "jpg" | "png" | "webp";
+
+export function validarFotoPerfil(
+  bytes: Uint8Array,
+): { ok: true; tipo: TipoFoto; mime: string } | { ok: false; erro: string } {
+  if (bytes.length === 0) {
+    return { ok: false, erro: "Nenhuma foto foi escolhida." };
+  }
+  if (bytes.length > TAMANHO_MAXIMO_COMPROVANTE_BYTES) {
+    return {
+      ok: false,
+      erro: "Essa foto é muito grande. O limite é 4 MB. Tente uma imagem menor.",
+    };
+  }
+  const tipo = detectarTipoComprovante(bytes);
+  if (!tipo || tipo === "pdf") {
+    return {
+      ok: false,
+      erro: "Esse arquivo não é aceito como foto. Envie imagem JPG, PNG ou WebP.",
+    };
+  }
+  return { ok: true, tipo, mime: MIME_COMPROVANTE[tipo] };
+}

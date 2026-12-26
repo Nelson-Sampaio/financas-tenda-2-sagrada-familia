@@ -224,3 +224,35 @@ export function podeAcessarRota(
   }
   return true;
 }
+
+/* ---------------- Troca de senha (v2) ---------------- */
+
+export const TAMANHO_MINIMO_SENHA = 8;
+
+export type ResultadoValidacaoSenha =
+  | { ok: true }
+  | { ok: false; erro: string };
+
+/** Nova senha do primeiro acesso/perfil: tamanho, confirmação e troca real. */
+export function validarNovaSenha(entrada: {
+  senhaAtual: string;
+  novaSenha: string;
+  confirmacao: string;
+}): ResultadoValidacaoSenha {
+  if (entrada.novaSenha.length < TAMANHO_MINIMO_SENHA) {
+    return {
+      ok: false,
+      erro: `A nova senha precisa ter pelo menos ${TAMANHO_MINIMO_SENHA} caracteres.`,
+    };
+  }
+  if (entrada.novaSenha !== entrada.confirmacao) {
+    return { ok: false, erro: "A confirmação não confere com a nova senha." };
+  }
+  if (entrada.novaSenha === entrada.senhaAtual) {
+    return {
+      ok: false,
+      erro: "A nova senha precisa ser diferente da senha atual.",
+    };
+  }
+  return { ok: true };
+}
