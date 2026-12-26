@@ -1,0 +1,110 @@
+// Finanças Tenda 2 Sagrada Família — modelo de dados (Bloco 2)
+// Produção: PostgreSQL via DATABASE_URL.
+// Dinheiro sempre em centavos (Int), nunca ponto flutuante.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Perfil {
+  ADMIN
+  CASAL
+}
+
+enum StatusPagamento {
+  PENDENTE
+  AGUARDANDO
+  CONFIRMADO
+  RECUSADO
+}
+
+model Usuario {
+  id        String   @id @default(cuid())
+  nome      String
+  email     String   @unique
+  senhaHash String
+  perfil    Perfil
+  casal     Casal?
+  criadoEm  DateTime @default(now())
+
+  pagamentosConfirmados Pagamento[] @relation("PagamentoConfirmadoPor")
+  despesasLancadas      Despesa[]   @relation("DespesaLancadaPor")
+}
+
+model Casal {
+  id         String           @id @default(cuid())
+  nome       String
+  ativo      Boolean          @default(true)
+  usuarioId  String           @unique
+  usuario    Usuario          @relation(fields: [usuarioId], references: [id])
+  pagamentos Pagamento[]
+  lanches    AnotacaoLanche[]
+  criadoEm   DateTime         @default(now())
+}
+
+model Mensalidade {
+  id            String      @id @default(cuid())
+  ano           Int
+  mes           Int // 1–12, mês de referência, sem vencimento rígido
+  valorCentavos Int         @default(5000) // R$ 50,00
+  pagamentos    Pagamento[]
+
+  @@unique([ano, mes])
+}
+
+model Pagamento {
+  id              String          @id @default(cuid())
+  casalId         String
+  mensalidadeId   String
+  status          StatusPagamento @default(PENDENTE)
+  valorCentavos   Int             @default(5000)
+  comprovanteRef  String? // referência a arquivo validado, acesso restrito
+  motivoRecusa    String? // obrigatório quando RECUSADO (regra em src/lib)
+  enviadoEm       DateTime?
+  confirmadoEm    DateTime?
+  confirmadoPorId String?
+  criadoEm        DateTime        @default(now())
+  atualizadoEm    DateTime        @updatedAt
+
+  casal         Casal       @relation(fields: [casalId], references: [id])
+  mensalidade   Mensalidade @relation(fields: [mensalidadeId], references: [id])
+  confirmadoPor Usuario?    @relation("PagamentoConfirmadoPor", fields: [confirmadoPorId], references: [id])
+
+  @@unique([casalId, mensalidadeId]) // um pagamento por casal por mês
+  @@index([status])
+}
+
+model Despesa {
+  id            String   @id @default(cuid())
+  ano           Int
+  mes           Int
+  descricao     String // ex.: "Babá — reunião do mês"
+  valorCentavos Int // > 0, validado em src/lib
+  dataPagamento DateTime
+  lancadoPorId  String
+  criadoEm      DateTime @default(now())
+
+  lancadoPor Usuario @relation("DespesaLancadaPor", fields: [lancadoPorId], references: [id])
+
+  @@index([ano, mes])
+}
+
+model AnotacaoLanche {
+  id       String   @id @default(cuid())
+  casalId  String
+  ano      Int
+  mes      Int
+  texto    String // livre: "bolo de cenoura"
+  criadoEm DateTime @default(now())
+
+  casal Casal @relation(fields: [casalId], references: [id])
+
+  @@unique([casalId, ano, mes])
+  // Sem valor, sem status, sem relação com Pagamento/Despesa:
+  // lanche é livre, pessoal, combinado por fora e nunca entra no saldo.
+}

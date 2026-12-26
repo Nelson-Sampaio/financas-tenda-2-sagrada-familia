@@ -40,9 +40,9 @@ Essa regra é testada antes da interface: é ela que garante que o painel merece
 - Next.js e React
 - TypeScript
 - Tailwind CSS, com os tokens do design system
-- Prisma e PostgreSQL (próximos blocos)
+- Prisma e PostgreSQL (modelo no Bloco 2; banco gerenciado entra no deploy)
 - Autenticação segura e upload de comprovante validado no servidor (próximos blocos)
-- Testes na regra de negócio
+- Vitest nas regras de negócio
 
 ## Design
 
@@ -70,11 +70,35 @@ Outros comandos:
 npm run build      # build de produção
 npm run lint       # ESLint
 npm run typecheck  # TypeScript sem emitir arquivos
+npm test           # Vitest: as 12 regras de negócio
 ```
+
+## Banco de dados e testes
+
+O modelo fica em `prisma/schema.prisma` (PostgreSQL, dinheiro em
+centavos) e as regras puras em `src/lib/regras.ts`, testadas sem banco
+em `src/lib/regras.test.ts`:
+
+```bash
+npm test
+```
+
+Para usar um PostgreSQL local ou gerenciado, copie `.env.example` para
+`.env`, ajuste `DATABASE_URL` e rode:
+
+```bash
+npm run db:generate   # gera o Prisma Client
+npm run db:migrate    # cria/atualiza as tabelas (desenvolvimento)
+npm run db:seed       # dados fictícios de desenvolvimento, sem dados reais
+```
+
+O seed cria 1 admin fictício, 5 casais fictícios, a mensalidade do mês
+atual em R$ 50,00, pagamentos em cada status, 1 despesa de babá fictícia
+e 1 anotação de lanche de exemplo.
 
 ## Status
 
-Projeto em construção, desenvolvido em blocos. Bloco 0 (repositório) e o início do Bloco 1 (fundação: Next.js, Tailwind com tokens, layout mobile e tela de login estática) estão prontos. A autenticação real, o modelo de dados e as regras testadas entram nos próximos blocos.
+Projeto em construção, desenvolvido em blocos. Bloco 0 (repositório), fundação do Bloco 1 (Next.js, Tailwind com tokens, layout mobile e tela de login estática) e Bloco 2 (modelo Prisma/PostgreSQL, regras puras e testes) estão prontos. Autenticação real é o Bloco 3.
 
 ## Fora do MVP
 
