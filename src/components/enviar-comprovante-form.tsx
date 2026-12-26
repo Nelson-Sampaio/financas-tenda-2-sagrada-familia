@@ -33,7 +33,7 @@ export function EnviarComprovanteForm({
           {nomeArquivo ?? "Toque para anexar imagem ou PDF"}
         </span>
         <span className="text-sm text-muted">
-          Comprovante do Pix · JPG, PNG, WebP ou PDF · até 5 MB
+          Comprovante do Pix · JPG, PNG, WebP ou PDF · até 4 MB
         </span>
         <input
           id="comprovante"

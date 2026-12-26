@@ -1,14 +1,18 @@
 /**
  * Envio e leitura do comprovante Pix no servidor (Bloco 5).
- * Arquivo fica FORA da pasta pública (`.data/comprovantes/`, ou
- * COMPROVANTES_DIR em produção), com nome aleatório gerado aqui e
+ * Arquivo fica FORA da pasta pública (Vercel Blob privado em
+ * produção; pasta local restrita no desenvolvimento), com nome
+ * aleatório gerado aqui e
  * acesso só pela rota protegida /api/comprovante/[ref], que confere
  * sessão e dono. Nunca importar em componente cliente.
  */
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { demoDevAtivo } from "./auth-server";
+import {
+  apagarComprovante,
+  lerComprovante,
+  salvarComprovante,
+} from "./comprovante-storage";
 import { estadoDemo, pagamentoDemoDoCasal } from "./demo-server";
 import type { Sessao } from "./auth";
 import {
@@ -25,23 +29,9 @@ import {
   type StatusPagamento,
 } from "./regras";
 
-function pastaComprovantes(): string {
-  return (
-    process.env.COMPROVANTES_DIR ??
-    path.join(process.cwd(), ".data", "comprovantes")
-  );
-}
-
-async function salvarArquivo(bytes: Uint8Array, ref: string): Promise<void> {
-  const pasta = pastaComprovantes();
-  await mkdir(/*turbopackIgnore: true*/ pasta, { recursive: true });
-  await writeFile(/*turbopackIgnore: true*/ path.join(pasta, ref), bytes);
-}
-
-async function apagarArquivo(ref: string | null): Promise<void> {
-  if (!ref || !referenciaComprovanteValida(ref)) return;
-  await unlink(/*turbopackIgnore: true*/ path.join(pastaComprovantes(), ref)).catch(() => undefined);
-}
+// Arquivo mora no Vercel Blob privado em produção, ou em pasta local
+// restrita no desenvolvimento (src/lib/comprovante-storage.ts).
+const apagarArquivo = apagarComprovante;
 
 /* ---------------- Demonstração de desenvolvimento ----------------
  * Estado compartilhado em demo-server.ts (painel, comprovante e
@@ -178,7 +168,7 @@ export async function enviarComprovanteDoCasal(
       };
     }
 
-    await salvarArquivo(bytes, ref);
+    await salvarComprovante(bytes, ref, validacao.mime);
     try {
       await prisma.pagamento.update({
         where: { id: atual.id },
@@ -218,7 +208,7 @@ export async function enviarComprovanteDoCasal(
         erro: "Seu pagamento deste mês já foi confirmado. Não precisa enviar outro comprovante.",
       };
     }
-    await salvarArquivo(bytes, ref);
+    await salvarComprovante(bytes, ref, validacao.mime);
     const refAnterior = estado.comprovanteRef;
     estado.status = atualizado.status;
     estado.comprovanteRef = ref;
@@ -287,12 +277,6 @@ export async function lerComprovanteProtegido(
   );
   if (!pode) return null;
 
-  try {
-    const bytes = await readFile(
-      /*turbopackIgnore: true*/ path.join(pastaComprovantes(), ref),
-    );
-    return { bytes: new Uint8Array(bytes), mime: MIME_COMPROVANTE[tipo] };
-  } catch {
-    return null;
-  }
+  const bytes = await lerComprovante(ref);
+  return bytes ? { bytes, mime: MIME_COMPROVANTE[tipo] } : null;
 }

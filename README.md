@@ -42,7 +42,7 @@ Essa regra é testada antes da interface: é ela que garante que o painel merece
 - Tailwind CSS, com os tokens do design system
 - Prisma e PostgreSQL (modelo no Bloco 2; banco gerenciado entra no deploy)
 - Autenticação própria: senha com hash scrypt, sessão assinada em cookie httpOnly, perfis admin/casal
-- Upload de comprovante validado no servidor: tipo conferido pelo conteúdo real do arquivo (JPG, PNG, WebP ou PDF, até 5 MB), nome aleatório, fora da pasta pública e leitura só do próprio casal ou do admin
+- Upload de comprovante validado no servidor: tipo conferido pelo conteúdo real do arquivo (JPG, PNG, WebP ou PDF, até 4 MB), nome aleatório, fora da pasta pública e leitura só do próprio casal ou do admin
 - Vitest nas regras de negócio
 
 ## Design
@@ -122,8 +122,9 @@ Com `DATABASE_URL` configurada, o login usa os usuários do banco
 Em `/painel/enviar-pix` o casal anexa o comprovante do mês (valor fixo
 de R$ 50,00, sem digitar). O servidor confere o tipo real do arquivo
 pelos primeiros bytes — executável renomeado é recusado —, o limite de
-5 MB e guarda o arquivo fora da pasta pública (`.data/comprovantes/`,
-ou `COMPROVANTES_DIR` em produção), com nome aleatório. A leitura é
+4 MB e guarda o arquivo fora da pasta pública (Vercel Blob em store
+privada em produção; `.data/comprovantes/` ou `COMPROVANTES_DIR`
+no desenvolvimento), com nome aleatório. A leitura é
 só pela rota protegida `/api/comprovante/[ref]`: sem sessão, de outro
 casal ou referência inválida responde 404.
 
@@ -171,9 +172,21 @@ combinado por fora. Não tem preço, carrinho, cobrança, vaquinha nem
 confirmação no app, e **nunca entra no saldo** — o arrecadado é só
 para a babá e necessidades de todos. A tela mostra esse aviso.
 
+## Lançamento
+
+Combinação recomendada para ~20 casais: **Vercel Hobby + Neon Free +
+Vercel Blob privado**, US$ 0/mês nesse tamanho. Variáveis em
+`.env.example`; passo a passo completo (push, contas, variáveis,
+tabelas, admins reais, mês piloto) em
+[docs/LANCAMENTO.md](docs/LANCAMENTO.md).
+
+Em produção o app exige `DATABASE_URL` e `SESSION_SECRET` forte
+(32+ caracteres) e armazenamento persistente de comprovantes;
+usuários demo nunca são aceitos fora do desenvolvimento.
+
 ## Status
 
-Projeto em construção, desenvolvido em blocos. Bloco 0 (repositório), fundação do Bloco 1 (Next.js, Tailwind com tokens, layout mobile), Bloco 2 (modelo Prisma/PostgreSQL, regras puras e testes) e Bloco 3 (autenticação e perfis, login ligado, áreas protegidas `/painel` e `/admin`) Bloco 4 (painel do casal, transparência do mês e histórico em leitura, com demonstração fictícia em desenvolvimento) Bloco 5 (envio do comprovante Pix com upload validado e rota protegida) Bloco 6 (área do administrador: confirmar/recusar, casais do mês, cadastro e despesas) e Bloco 7 (tela de lanche ilustrativa, anotação livre fora do saldo) estão prontos. O Bloco 8 é polimento, segurança e lançamento.
+Projeto em construção, desenvolvido em blocos. Bloco 0 (repositório), fundação do Bloco 1 (Next.js, Tailwind com tokens, layout mobile), Bloco 2 (modelo Prisma/PostgreSQL, regras puras e testes) e Bloco 3 (autenticação e perfis, login ligado, áreas protegidas `/painel` e `/admin`) Bloco 4 (painel do casal, transparência do mês e histórico em leitura, com demonstração fictícia em desenvolvimento) Bloco 5 (envio do comprovante Pix com upload validado e rota protegida) Bloco 6 (área do administrador: confirmar/recusar, casais do mês, cadastro e despesas) Bloco 7 (tela de lanche ilustrativa, anotação livre fora do saldo) e Bloco 8 (polimento de segurança, Vercel Blob privado e checklist de lançamento) estão prontos. Falta executar o lançamento: push, contas e mês piloto, ver docs/LANCAMENTO.md.
 
 ## Fora do MVP
 

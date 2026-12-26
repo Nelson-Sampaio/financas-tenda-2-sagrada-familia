@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "@prisma/client": "^6.19.3",
+    "@vercel/blob": "^3.0.1",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -33,7 +34,9 @@
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:seed:admins": "tsx prisma/seed-admins.ts"
   },
   "version": "0.1.0",
   "prisma": {

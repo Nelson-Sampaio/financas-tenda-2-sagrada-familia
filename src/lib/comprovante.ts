@@ -5,7 +5,9 @@
  * um executável renomeado para .png é recusado.
  */
 
-export const TAMANHO_MAXIMO_COMPROVANTE_BYTES = 5 * 1024 * 1024; // 5 MB
+// 4 MB: cabe no limite de corpo das Vercel Functions (4,5 MB) com a
+// folga do multipart, sem precisar de upload direto do navegador.
+export const TAMANHO_MAXIMO_COMPROVANTE_BYTES = 4 * 1024 * 1024; // 4 MB
 
 export const FORMATOS_ACEITOS_TEXTO = "imagem (JPG, PNG ou WebP) ou PDF";
 
@@ -64,7 +66,7 @@ export function validarComprovante(
   if (bytes.length > TAMANHO_MAXIMO_COMPROVANTE_BYTES) {
     return {
       ok: false,
-      erro: "Esse arquivo é muito grande. O limite é 5 MB. Tente uma foto ou PDF menor.",
+      erro: "Esse arquivo é muito grande. O limite é 4 MB. Tente uma foto ou PDF menor.",
     };
   }
   const tipo = detectarTipoComprovante(bytes);

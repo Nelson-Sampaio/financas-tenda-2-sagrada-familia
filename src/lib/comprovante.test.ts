@@ -49,7 +49,7 @@ describe("validação do arquivo pelo conteúdo real", () => {
     expect(validarComprovante(new TextEncoder().encode("oi")).ok).toBe(false);
   });
 
-  it("recusa arquivo vazio e acima de 5 MB, com mensagem simples", () => {
+  it("recusa arquivo vazio e acima de 4 MB, com mensagem simples", () => {
     const vazio = validarComprovante(new Uint8Array());
     expect(vazio.ok).toBe(false);
     if (!vazio.ok) expect(vazio.erro).toContain("Nenhum arquivo");
@@ -58,7 +58,7 @@ describe("validação do arquivo pelo conteúdo real", () => {
     grande.set(PNG);
     const resultado = validarComprovante(grande);
     expect(resultado.ok).toBe(false);
-    if (!resultado.ok) expect(resultado.erro).toContain("5 MB");
+    if (!resultado.ok) expect(resultado.erro).toContain("4 MB");
   });
 
   it("nome seguro ignora o nome original e referência com caminho é recusada", () => {

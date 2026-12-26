@@ -37,16 +37,26 @@ export const DURACAO_SESSAO_SEGUNDOS = 60 * 60 * 24 * 7; // 7 dias
 
 export const COOKIE_SESSAO = "tenda2_sessao";
 
+export const TAMANHO_MINIMO_SESSION_SECRET = 32;
+
 export function segredoSessao(): string {
-  const segredo = process.env.SESSION_SECRET;
-  if (segredo) return segredo;
+  const segredo = process.env.SESSION_SECRET?.trim();
   if (process.env.NODE_ENV === "production") {
-    throw new Error(
-      "SESSION_SECRET não configurado. Defina um segredo forte no ambiente de produção.",
-    );
+    if (
+      !segredo ||
+      segredo.length < TAMANHO_MINIMO_SESSION_SECRET ||
+      segredo.startsWith("troque-por-")
+    ) {
+      throw new Error(
+        "SESSION_SECRET ausente ou curto demais em produção. " +
+          `Defina um segredo aleatório com pelo menos ${TAMANHO_MINIMO_SESSION_SECRET} caracteres ` +
+          "(ex.: openssl rand -base64 48). Ver docs/LANCAMENTO.md.",
+      );
+    }
+    return segredo;
   }
-  // Apenas desenvolvimento local; produção exige SESSION_SECRET.
-  return "segredo-apenas-desenvolvimento-local";
+  // Apenas desenvolvimento local; produção exige SESSION_SECRET forte.
+  return segredo || "segredo-apenas-desenvolvimento-local";
 }
 
 /* ---------------- Senha (scrypt) ---------------- */

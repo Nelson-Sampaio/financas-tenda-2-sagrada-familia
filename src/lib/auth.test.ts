@@ -107,3 +107,21 @@ describe("permissões de rota", () => {
     expect(destinoAposLogin("CASAL")).toBe("/painel");
   });
 });
+
+describe("segredo de sessão em produção (Bloco 8)", () => {
+  it("falha claro sem SESSION_SECRET ou com segredo curto; aceita forte", async () => {
+    const { segredoSessao } = await import("./auth");
+    const envOriginal = { ...process.env };
+    try {
+      (process.env as Record<string, string>).NODE_ENV = "production";
+      delete process.env.SESSION_SECRET;
+      expect(() => segredoSessao()).toThrow(/SESSION_SECRET/);
+      process.env.SESSION_SECRET = "curto";
+      expect(() => segredoSessao()).toThrow(/SESSION_SECRET/);
+      process.env.SESSION_SECRET = "x".repeat(48);
+      expect(segredoSessao()).toHaveLength(48);
+    } finally {
+      process.env = envOriginal;
+    }
+  });
+});
