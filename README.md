@@ -42,7 +42,7 @@ Essa regra é testada antes da interface: é ela que garante que o painel merece
 - Tailwind CSS, com os tokens do design system
 - Prisma e PostgreSQL (modelo no Bloco 2; banco gerenciado entra no deploy)
 - Autenticação própria: senha com hash scrypt, sessão assinada em cookie httpOnly, perfis admin/casal
-- Upload de comprovante validado no servidor (próximo bloco)
+- Upload de comprovante validado no servidor: tipo conferido pelo conteúdo real do arquivo (JPG, PNG, WebP ou PDF, até 5 MB), nome aleatório, fora da pasta pública e leitura só do próprio casal ou do admin
 - Vitest nas regras de negócio
 
 ## Design
@@ -117,9 +117,26 @@ Enquanto não há banco conectado, `npm run dev` aceita usuários demo
 Com `DATABASE_URL` configurada, o login usa os usuários do banco
 (o seed grava as mesmas senhas demo, só como hash).
 
+## Comprovante Pix
+
+Em `/painel/enviar-pix` o casal anexa o comprovante do mês (valor fixo
+de R$ 50,00, sem digitar). O servidor confere o tipo real do arquivo
+pelos primeiros bytes — executável renomeado é recusado —, o limite de
+5 MB e guarda o arquivo fora da pasta pública (`.data/comprovantes/`,
+ou `COMPROVANTES_DIR` em produção), com nome aleatório. A leitura é
+só pela rota protegida `/api/comprovante/[ref]`: sem sessão, de outro
+casal ou referência inválida responde 404.
+
+Ao enviar, o status vira **aguardando** e o saldo não muda; só a
+confirmação do administrador (próximo bloco) mexe no saldo. Dá para
+substituir enquanto não confirmado; pagamento confirmado bloqueia novo
+envio; recusado pode reenviar e volta a aguardando, mantendo o motivo
+anterior visível até a nova decisão. Sem banco em desenvolvimento, o
+estado é uma demonstração fictícia em memória.
+
 ## Status
 
-Projeto em construção, desenvolvido em blocos. Bloco 0 (repositório), fundação do Bloco 1 (Next.js, Tailwind com tokens, layout mobile), Bloco 2 (modelo Prisma/PostgreSQL, regras puras e testes) e Bloco 3 (autenticação e perfis, login ligado, áreas protegidas `/painel` e `/admin`) e Bloco 4 (painel do casal, transparência do mês e histórico em leitura, com demonstração fictícia em desenvolvimento) estão prontos. Envio do comprovante Pix é o Bloco 5.
+Projeto em construção, desenvolvido em blocos. Bloco 0 (repositório), fundação do Bloco 1 (Next.js, Tailwind com tokens, layout mobile), Bloco 2 (modelo Prisma/PostgreSQL, regras puras e testes) e Bloco 3 (autenticação e perfis, login ligado, áreas protegidas `/painel` e `/admin`) Bloco 4 (painel do casal, transparência do mês e histórico em leitura, com demonstração fictícia em desenvolvimento) e Bloco 5 (envio do comprovante Pix com upload validado e rota protegida) estão prontos. Confirmação pelo administrador é o Bloco 6.
 
 ## Fora do MVP
 

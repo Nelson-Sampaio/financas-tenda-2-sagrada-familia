@@ -162,7 +162,9 @@ export function enviarComprovante(
     ...pagamento,
     status: "AGUARDANDO",
     comprovanteRef,
-    motivoRecusa: null,
+    // Reenvio após recusa mantém o motivo anterior visível no
+    // histórico até a nova decisão do admin (confirmar limpa).
+    motivoRecusa: pagamento.motivoRecusa ?? null,
   };
 }
 

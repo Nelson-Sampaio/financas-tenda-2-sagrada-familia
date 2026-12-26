@@ -5,6 +5,7 @@
  * Nunca importar em componente cliente.
  */
 import { demoDevAtivo } from "./auth-server";
+import { estadoDemoComprovante } from "./comprovante-server";
 import { montarVisaoPainel, type DadosPainel, type VisaoPainel } from "./painel";
 import { VALOR_MENSALIDADE_CENTAVOS, type StatusPagamento } from "./regras";
 
@@ -31,10 +32,13 @@ function dadosDemo(casalId: string | null, agora: Date): DadosPainel {
     email: `casal${i + 1}@exemplo.local`,
   }));
 
+  // O casal demo reflete o envio feito na tela (Bloco 5); os demais
+  // seguem o cenário fixo das referências.
+  const meuEstado = estadoDemoComprovante(meuId);
   const pagamentos = casais.map((casal, i) => {
     const status: StatusPagamento =
       casal.id === meuId
-        ? "AGUARDANDO"
+        ? meuEstado.status
         : i <= 17
           ? "CONFIRMADO"
           : "PENDENTE";
@@ -43,8 +47,13 @@ function dadosDemo(casalId: string | null, agora: Date): DadosPainel {
       casalId: casal.id,
       status,
       valorCentavos: VALOR_MENSALIDADE_CENTAVOS,
-      motivoRecusa: null,
-      comprovanteRef: status === "PENDENTE" ? null : "demo",
+      motivoRecusa: casal.id === meuId ? meuEstado.motivoRecusa : null,
+      comprovanteRef:
+        casal.id === meuId
+          ? meuEstado.comprovanteRef
+          : status === "PENDENTE"
+            ? null
+            : "demo",
     };
   });
   // 17 confirmados: índices 1..17 (o casal demo, índice 0, aguarda).
@@ -67,9 +76,9 @@ function dadosDemo(casalId: string | null, agora: Date): DadosPainel {
       {
         ano,
         mes,
-        status: "AGUARDANDO",
+        status: meuEstado.status,
         valorCentavos: VALOR_MENSALIDADE_CENTAVOS,
-        motivoRecusa: null,
+        motivoRecusa: meuEstado.motivoRecusa,
       },
       {
         ...mesAnterior(ano, mes, 1),
