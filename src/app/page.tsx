@@ -1,9 +1,21 @@
 /**
- * Tela de login estática (Bloco 1 — fundação).
- * A autenticação real entra no Bloco 3; por enquanto o formulário
- * não envia nada e não valida credenciais.
+ * Tela de login (referência 01) ligada à autenticação real (Bloco 3).
+ * Erro sempre genérico, sem revelar se o e-mail existe.
  */
-export default function LoginPage() {
+import { redirect } from "next/navigation";
+import { destinoAposLogin } from "@/lib/auth";
+import { demoDevAtivo, sessaoAtual } from "@/lib/auth-server";
+import { loginAction } from "./actions";
+import { MENSAGEM_ERRO_LOGIN } from "@/lib/regras";
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ erro?: string }>;
+}) {
+  const sessao = await sessaoAtual();
+  if (sessao) redirect(destinoAposLogin(sessao.perfil));
+  const { erro } = await searchParams;
   return (
     <main>
       <h1 className="text-[32px] font-bold leading-tight tracking-tight">
@@ -26,7 +38,7 @@ export default function LoginPage() {
         </p>
       </section>
 
-      <form className="mt-10 space-y-6" aria-label="Entrar">
+      <form action={loginAction} className="mt-10 space-y-6" aria-label="Entrar">
         <div>
           <label
             htmlFor="email"
@@ -39,6 +51,7 @@ export default function LoginPage() {
             name="email"
             type="email"
             autoComplete="email"
+            required
             placeholder="casal@exemplo.com"
             className="mt-2 min-h-14 w-full rounded-lg border border-line bg-surface px-4 text-base text-ink placeholder:text-muted/70 focus:border-primary focus:outline-2 focus:outline-primary/40"
           />
@@ -56,6 +69,7 @@ export default function LoginPage() {
             name="senha"
             type="password"
             autoComplete="current-password"
+            required
             placeholder="••••••••"
             className="mt-2 min-h-14 w-full rounded-lg border border-line bg-surface px-4 text-base text-ink placeholder:text-muted/70 focus:border-primary focus:outline-2 focus:outline-primary/40"
           />
@@ -68,7 +82,22 @@ export default function LoginPage() {
           Entrar
         </button>
 
+        {erro ? (
+          <p
+            role="alert"
+            className="rounded-lg border border-line bg-surface px-4 py-3 text-center text-sm font-semibold text-ink"
+          >
+            {MENSAGEM_ERRO_LOGIN}
+          </p>
+        ) : null}
+
         <p className="text-center text-sm text-muted">Um acesso por casal</p>
+        {demoDevAtivo() ? (
+          <p className="text-center text-xs text-muted">
+            Desenvolvimento: admin@exemplo.local / admin123 ou
+            casal@exemplo.local / casal123
+          </p>
+        ) : null}
       </form>
     </main>
   );

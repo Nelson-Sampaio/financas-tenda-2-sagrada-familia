@@ -3,6 +3,7 @@
  * Uso: npm run db:seed (exige DATABASE_URL de um PostgreSQL local/dev).
  */
 import { PrismaClient } from "@prisma/client";
+import { hashSenha } from "../src/lib/auth";
 
 const prisma = new PrismaClient();
 
@@ -11,14 +12,14 @@ async function main() {
   const ano = agora.getFullYear();
   const mes = agora.getMonth() + 1;
 
-  // Admin fictício de desenvolvimento (senha real entra no Bloco 3, com hash).
+  // Admin fictício de desenvolvimento. Senha demo "admin123", só hash gravado.
   const admin = await prisma.usuario.upsert({
     where: { email: "admin@exemplo.local" },
-    update: {},
+    update: { senhaHash: hashSenha("admin123") },
     create: {
       nome: "Admin Exemplo (dev)",
       email: "admin@exemplo.local",
-      senhaHash: "DEV_SEM_SENHA_REAL",
+      senhaHash: hashSenha("admin123"),
       perfil: "ADMIN",
     },
   });
@@ -41,11 +42,11 @@ async function main() {
     const email = `casal${i}@exemplo.local`;
     const usuario = await prisma.usuario.upsert({
       where: { email },
-      update: {},
+      update: { senhaHash: hashSenha("casal123") },
       create: {
         nome: `Casal Exemplo ${i} (dev)`,
         email,
-        senhaHash: "DEV_SEM_SENHA_REAL",
+        senhaHash: hashSenha("casal123"),
         perfil: "CASAL",
       },
     });

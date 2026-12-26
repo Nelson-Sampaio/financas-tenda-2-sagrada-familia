@@ -41,7 +41,8 @@ Essa regra é testada antes da interface: é ela que garante que o painel merece
 - TypeScript
 - Tailwind CSS, com os tokens do design system
 - Prisma e PostgreSQL (modelo no Bloco 2; banco gerenciado entra no deploy)
-- Autenticação segura e upload de comprovante validado no servidor (próximos blocos)
+- Autenticação própria: senha com hash scrypt, sessão assinada em cookie httpOnly, perfis admin/casal
+- Upload de comprovante validado no servidor (próximo bloco)
 - Vitest nas regras de negócio
 
 ## Design
@@ -96,9 +97,29 @@ O seed cria 1 admin fictício, 5 casais fictícios, a mensalidade do mês
 atual em R$ 50,00, pagamentos em cada status, 1 despesa de babá fictícia
 e 1 anotação de lanche de exemplo.
 
+## Autenticação e login demo (desenvolvimento)
+
+Um login por casal, mais administradores. Senha guardada só como hash
+scrypt; sessão em cookie `httpOnly` (7 dias, `secure` em produção),
+assinada com `SESSION_SECRET` — obrigatório em produção, ver
+`.env.example`. Erro de login é sempre genérico ("E-mail ou senha
+incorretos."), sem revelar se o e-mail existe. Casal acessa `/painel`;
+admin acessa `/admin` e `/painel`; sem sessão, volta ao login.
+
+Enquanto não há banco conectado, `npm run dev` aceita usuários demo
+100% fictícios, **somente em desenvolvimento** (nunca em produção):
+
+| Perfil | E-mail | Senha |
+| --- | --- | --- |
+| Admin | `admin@exemplo.local` | `admin123` |
+| Casal | `casal@exemplo.local` | `casal123` |
+
+Com `DATABASE_URL` configurada, o login usa os usuários do banco
+(o seed grava as mesmas senhas demo, só como hash).
+
 ## Status
 
-Projeto em construção, desenvolvido em blocos. Bloco 0 (repositório), fundação do Bloco 1 (Next.js, Tailwind com tokens, layout mobile e tela de login estática) e Bloco 2 (modelo Prisma/PostgreSQL, regras puras e testes) estão prontos. Autenticação real é o Bloco 3.
+Projeto em construção, desenvolvido em blocos. Bloco 0 (repositório), fundação do Bloco 1 (Next.js, Tailwind com tokens, layout mobile), Bloco 2 (modelo Prisma/PostgreSQL, regras puras e testes) e Bloco 3 (autenticação e perfis, login ligado, áreas protegidas `/painel` e `/admin`) estão prontos. Painel do casal com dados é o Bloco 4.
 
 ## Fora do MVP
 
