@@ -5,7 +5,7 @@
  * Nunca importar em componente cliente.
  */
 import { demoDevAtivo } from "./auth-server";
-import { estadoDemoComprovante } from "./comprovante-server";
+import { estadoDemo, pagamentoDemoDoCasal } from "./demo-server";
 import { montarVisaoPainel, type DadosPainel, type VisaoPainel } from "./painel";
 import { VALOR_MENSALIDADE_CENTAVOS, type StatusPagamento } from "./regras";
 
@@ -18,87 +18,38 @@ function mesAnterior(ano: number, mes: number, voltar: number) {
  * Demonstração fictícia espelhando as referências v2:
  * 20 casais ativos, 17 confirmados (R$ 850), babá R$ 200,
  * saldo R$ 650, a receber R$ 150, meta R$ 1.000 (85%).
- * O casal demo está AGUARDANDO, como na tela 02.
+ * Estado compartilhado com admin/comprovante (demo-server), então
+ * confirmar/recusar/lançar despesa reflete aqui na hora.
  */
 function dadosDemo(casalId: string | null, agora: Date): DadosPainel {
   const ano = agora.getFullYear();
   const mes = agora.getMonth() + 1;
   const meuId = casalId ?? "demo-casal-1";
-
-  const casais = Array.from({ length: 20 }, (_, i) => ({
-    id: i === 0 ? meuId : `demo-casal-${i + 1}`,
-    nome: `Casal Exemplo ${i + 1} (dev)`,
-    ativo: true,
-    email: `casal${i + 1}@exemplo.local`,
-  }));
-
-  // O casal demo reflete o envio feito na tela (Bloco 5); os demais
-  // seguem o cenário fixo das referências.
-  const meuEstado = estadoDemoComprovante(meuId);
-  const pagamentos = casais.map((casal, i) => {
-    const status: StatusPagamento =
-      casal.id === meuId
-        ? meuEstado.status
-        : i <= 17
-          ? "CONFIRMADO"
-          : "PENDENTE";
-    return {
-      id: `demo-pagamento-${i + 1}`,
-      casalId: casal.id,
-      status,
-      valorCentavos: VALOR_MENSALIDADE_CENTAVOS,
-      motivoRecusa: casal.id === meuId ? meuEstado.motivoRecusa : null,
-      comprovanteRef:
-        casal.id === meuId
-          ? meuEstado.comprovanteRef
-          : status === "PENDENTE"
-            ? null
-            : "demo",
-    };
-  });
-  // 17 confirmados: índices 1..17 (o casal demo, índice 0, aguarda).
-
+  const estado = estadoDemo();
+  const meuPagamento = pagamentoDemoDoCasal(meuId);
+  const historicoAtual = {
+    ano,
+    mes,
+    status: meuPagamento.status,
+    valorCentavos: meuPagamento.valorCentavos,
+    motivoRecusa: meuPagamento.motivoRecusa,
+  };
   return {
     ano,
     mes,
-    meuPagamento: pagamentos.find((p) => p.casalId === meuId) ?? null,
-    pagamentos,
-    despesas: [
-      {
-        id: "demo-despesa-baba",
-        descricao: "Babá — reuniões do mês (exemplo)",
-        valorCentavos: 20000,
-        dataPagamento: new Date(ano, mes - 1, 10),
-      },
-    ],
-    casais,
-    historico: [
-      {
-        ano,
-        mes,
-        status: meuEstado.status,
-        valorCentavos: VALOR_MENSALIDADE_CENTAVOS,
-        motivoRecusa: meuEstado.motivoRecusa,
-      },
-      {
-        ...mesAnterior(ano, mes, 1),
-        status: "CONFIRMADO",
-        valorCentavos: VALOR_MENSALIDADE_CENTAVOS,
-        motivoRecusa: null,
-      },
-      {
-        ...mesAnterior(ano, mes, 2),
-        status: "CONFIRMADO",
-        valorCentavos: VALOR_MENSALIDADE_CENTAVOS,
-        motivoRecusa: null,
-      },
-      {
-        ...mesAnterior(ano, mes, 3),
-        status: "RECUSADO",
-        valorCentavos: VALOR_MENSALIDADE_CENTAVOS,
-        motivoRecusa: "Comprovante ilegível (exemplo)",
-      },
-    ],
+    meuPagamento: casalId ? meuPagamento : null,
+    pagamentos: estado.pagamentos,
+    despesas: estado.despesas.filter((d) => d.ano === ano && d.mes === mes),
+    casais: estado.casais,
+    historico:
+      meuId === "demo-casal-1"
+        ? [
+            historicoAtual,
+            { ...mesAnterior(ano, mes, 1), status: "CONFIRMADO" as StatusPagamento, valorCentavos: VALOR_MENSALIDADE_CENTAVOS, motivoRecusa: null },
+            { ...mesAnterior(ano, mes, 2), status: "CONFIRMADO" as StatusPagamento, valorCentavos: VALOR_MENSALIDADE_CENTAVOS, motivoRecusa: null },
+            { ...mesAnterior(ano, mes, 3), status: "RECUSADO" as StatusPagamento, valorCentavos: VALOR_MENSALIDADE_CENTAVOS, motivoRecusa: "Comprovante ilegível (exemplo)" },
+          ]
+        : [historicoAtual],
     demonstracao: true,
   };
 }

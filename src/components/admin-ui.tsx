@@ -1,0 +1,212 @@
+import Link from "next/link";
+import { confirmarAction, recusarAction } from "@/app/admin/actions";
+import { iniciais } from "@/lib/admin";
+import type { PagamentoAdmin, VisaoAdmin } from "@/lib/admin-server";
+import { formatarData, nomeMes, nomeMesCapitalizado } from "@/lib/painel";
+import { formatarReais } from "@/lib/regras";
+import { StatusBadge } from "./painel-ui";
+
+export function FeedbackAdmin({
+  msg,
+  erro,
+}: {
+  msg?: string;
+  erro?: string;
+}) {
+  if (msg) {
+    return (
+      <p
+        role="status"
+        className="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
+      >
+        {msg}
+      </p>
+    );
+  }
+  if (erro) {
+    return (
+      <p
+        role="alert"
+        className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+      >
+        {erro}
+      </p>
+    );
+  }
+  return null;
+}
+
+/** Resumo do mês no topo da área do admin. */
+export function ResumoAdmin({ visao }: { visao: VisaoAdmin }) {
+  const { resumo, contadores } = visao;
+  return (
+    <section
+      aria-label="Resumo do mês"
+      className="overflow-hidden rounded-xl bg-primary text-white shadow-lg shadow-primary/20"
+    >
+      <div className="flex items-center justify-between bg-primary-dark px-5 py-3 text-sm">
+        <span className="font-bold">
+          Tenda 2 · {nomeMesCapitalizado(visao.mes)}
+        </span>
+        <span>
+          {contadores.pagos}/{contadores.ativos} casais
+        </span>
+      </div>
+      <div className="px-5 py-5">
+        <p className="text-sm text-white/80">Saldo do grupo</p>
+        <p className="mt-1 text-4xl font-bold tracking-tight">
+          {formatarReais(resumo.saldoCentavos)}
+        </p>
+        <p className="mt-2 text-sm text-white/85">
+          Arrecadado {formatarReais(resumo.arrecadadoCentavos)} · Despesas −
+          {formatarReais(resumo.despesasCentavos)} · A receber{" "}
+          {formatarReais(resumo.aReceberCentavos)}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+export function AvatarCasal({ nome }: { nome: string }) {
+  return (
+    <span
+      aria-hidden
+      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary"
+    >
+      {iniciais(nome)}
+    </span>
+  );
+}
+
+/** Card de comprovante aguardando, referência v2 tela 06. */
+export function CardAguardando({ item }: { item: PagamentoAdmin }) {
+  return (
+    <article className="rounded-xl border border-line bg-surface p-4">
+      <div className="flex items-center gap-4">
+        <AvatarCasal nome={item.casalNome} />
+        <div className="min-w-0 flex-1">
+          <h3 className="font-bold">{item.casalNome}</h3>
+          <p className="text-sm text-muted">
+            {formatarReais(item.valorCentavos)} · comprovante anexado
+            {item.enviadoEm
+              ? ` · enviado em ${formatarData(item.enviadoEm)}`
+              : ""}
+          </p>
+          {item.comprovanteRef ? (
+            <Link
+              href={`/api/comprovante/${item.comprovanteRef}`}
+              target="_blank"
+              className="mt-1 inline-block min-h-12 py-2 text-sm font-bold text-primary underline focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              Ver comprovante
+            </Link>
+          ) : (
+            <p className="mt-1 text-sm text-muted">
+              Demonstração: nenhum arquivo real anexado.
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="mt-3 flex flex-wrap gap-3">
+        <form action={confirmarAction}>
+          <input type="hidden" name="casalId" value={item.casalId} />
+          <button
+            type="submit"
+            className="min-h-12 rounded-full bg-primary px-5 font-bold text-white transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            ✓ Confirmar
+          </button>
+        </form>
+        <details className="group">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center rounded-full border border-red-300 px-5 font-bold text-red-700 focus-visible:outline-2 focus-visible:outline-accent">
+            Recusar
+          </summary>
+          <form
+            action={recusarAction}
+            className="mt-3 w-full min-w-64 space-y-3 rounded-lg border border-red-200 bg-red-50 p-4"
+          >
+            <input type="hidden" name="casalId" value={item.casalId} />
+            <label className="block text-sm font-bold text-red-900">
+              Motivo da recusa (o casal vai ver)
+              <textarea
+                name="motivo"
+                required
+                rows={3}
+                placeholder="Ex.: comprovante ilegível, envie uma foto mais nítida"
+                className="mt-2 w-full rounded-lg border border-line bg-surface px-3 py-3 font-normal text-ink focus-visible:outline-2 focus-visible:outline-accent"
+              />
+            </label>
+            <p className="text-sm text-red-900">
+              Tem certeza? O pagamento não entra no saldo e o casal poderá
+              reenviar o comprovante.
+            </p>
+            <button
+              type="submit"
+              className="min-h-12 w-full rounded-full bg-red-700 px-5 font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Confirmar recusa
+            </button>
+          </form>
+        </details>
+      </div>
+    </article>
+  );
+}
+
+/** Estado vazio "tudo confirmado", referência v2 tela 10. */
+export function TudoConfirmado({ visao }: { visao: VisaoAdmin }) {
+  return (
+    <section className="py-6 text-center">
+      <span
+        aria-hidden
+        className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-primary/10 text-5xl font-bold text-primary"
+      >
+        ✓
+      </span>
+      <h2 className="mt-6 text-2xl font-bold">Nenhum comprovante aguardando</h2>
+      <p className="mx-auto mt-2 max-w-xs text-muted">
+        {visao.contadores.pagos} casais confirmados, despesas de{" "}
+        {formatarReais(visao.resumo.despesasCentavos)} lançadas e saldo de{" "}
+        {formatarReais(visao.resumo.saldoCentavos)} em {nomeMes(visao.mes)}.
+      </p>
+      <Link
+        href="/admin/casais"
+        className="mt-6 flex min-h-12 items-center justify-center rounded-xl bg-primary px-5 font-bold text-white transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        Ver casais do mês
+      </Link>
+    </section>
+  );
+}
+
+export function LinhaCasalAdmin({ item }: { item: PagamentoAdmin }) {
+  return (
+    <article className="flex items-center gap-4 rounded-xl border border-line bg-surface p-4">
+      <AvatarCasal nome={item.casalNome} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-bold">{item.casalNome}</p>
+        <p className="truncate text-sm text-muted">
+          {item.casalEmail}
+          {!item.casalAtivo ? " · inativo" : ""}
+        </p>
+        {item.status === "RECUSADO" && item.motivoRecusa ? (
+          <p className="mt-1 text-sm text-red-800">
+            Motivo: {item.motivoRecusa}
+          </p>
+        ) : null}
+        {item.status === "CONFIRMADO" && item.confirmadoPorNome ? (
+          <p className="mt-1 text-sm text-muted">
+            Confirmado por {item.confirmadoPorNome}
+            {item.confirmadoEm
+              ? ` em ${formatarData(item.confirmadoEm)}`
+              : ""}
+          </p>
+        ) : null}
+      </div>
+      <div className="shrink-0 text-right">
+        <p className="font-bold">{formatarReais(item.valorCentavos)}</p>
+        <StatusBadge status={item.status} />
+      </div>
+    </article>
+  );
+}

@@ -3,21 +3,29 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const items = [
+const itemsCasal = [
   { label: "Início", icon: "⌂", href: "/painel" },
   { label: "Histórico", icon: "↺", href: "/painel/historico" },
   { label: "Transpar.", icon: "▦", href: "/painel/transparencia" },
   { label: "Perfil", icon: "○", href: "/painel/perfil" },
 ];
 
+const itemsAdmin = [
+  { label: "Início", icon: "⌂", href: "/admin" },
+  { label: "Casais", icon: "○", href: "/admin/casais" },
+  { label: "Despesas", icon: "▦", href: "/admin/despesas" },
+  { label: "Confirmar", icon: "✓", href: "/admin" },
+];
+
 /**
  * Navegação inferior mobile com botão central Pix (referências v2).
- * O botão central leva ao placeholder honesto do envio de comprovante,
- * que entra de verdade no Bloco 5.
+ * Na área do admin, os itens são Início/Casais/Despesas/Confirmar.
  */
 export function BottomNav() {
   const pathname = usePathname();
   const pixAtivo = pathname === "/painel/enviar-pix";
+  const noAdmin = pathname.startsWith("/admin");
+  const items = noAdmin ? itemsAdmin : itemsCasal;
 
   return (
     <nav
@@ -26,7 +34,7 @@ export function BottomNav() {
     >
       <div className="relative mx-auto grid max-w-md grid-cols-5 items-end px-2 pb-[env(safe-area-inset-bottom)]">
         {items.slice(0, 2).map((item) => (
-          <NavItem key={item.href} {...item} ativo={pathname === item.href} />
+          <NavItem key={item.href} {...item} ativo={pathname === item.href || (item.href !== "/admin" && item.href !== "/painel" && pathname.startsWith(`${item.href}/`))} />
         ))}
 
         <div className="flex flex-col items-center gap-1 pb-2">
@@ -46,7 +54,7 @@ export function BottomNav() {
         </div>
 
         {items.slice(2).map((item) => (
-          <NavItem key={item.href} {...item} ativo={pathname === item.href} />
+          <NavItem key={item.href} {...item} ativo={pathname === item.href || (item.href !== "/admin" && item.href !== "/painel" && pathname.startsWith(`${item.href}/`))} />
         ))}
       </div>
     </nav>

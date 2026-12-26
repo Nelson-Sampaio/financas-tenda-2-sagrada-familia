@@ -14,6 +14,7 @@ import {
   type Sessao,
   type UsuarioAutenticavel,
 } from "./auth";
+import { estadoDemo } from "./demo-server";
 
 export { COOKIE_SESSAO, segredoSessao };
 
@@ -96,9 +97,21 @@ export async function buscarUsuarioPorEmail(
     };
   }
   if (demoDevAtivo()) {
-    return (
-      USUARIOS_DEMO_DEV.find((u) => u.email === emailNormalizado) ?? null
+    const fixo = USUARIOS_DEMO_DEV.find((u) => u.email === emailNormalizado);
+    if (fixo) return fixo;
+    // Casal cadastrado pelo admin na demonstração também entra.
+    const casal = estadoDemo().casais.find(
+      (c) => c.email === emailNormalizado && c.senhaHash,
     );
+    if (!casal || !casal.ativo) return null;
+    return {
+      id: `demo-usuario-${casal.id}`,
+      nome: casal.nome,
+      email: casal.email,
+      senhaHash: casal.senhaHash as string,
+      perfil: "CASAL",
+      casalId: casal.id,
+    };
   }
   return null;
 }

@@ -128,15 +128,39 @@ só pela rota protegida `/api/comprovante/[ref]`: sem sessão, de outro
 casal ou referência inválida responde 404.
 
 Ao enviar, o status vira **aguardando** e o saldo não muda; só a
-confirmação do administrador (próximo bloco) mexe no saldo. Dá para
+confirmação do administrador mexe no saldo. Dá para
 substituir enquanto não confirmado; pagamento confirmado bloqueia novo
 envio; recusado pode reenviar e volta a aguardando, mantendo o motivo
 anterior visível até a nova decisão. Sem banco em desenvolvimento, o
 estado é uma demonstração fictícia em memória.
 
+## Área do administrador
+
+Em `/admin` (só perfil admin; casal é barrado) ficam o resumo do mês
+e os comprovantes aguardando, com link para ver cada comprovante pela
+rota protegida. **Confirmar** entra no saldo uma vez só, mesmo
+confirmando de novo, e registra quem confirmou e quando. **Recusar**
+pede confirmação e motivo obrigatório: o casal vê o motivo e pode
+reenviar. Sem nenhum aguardando, a tela mostra "tudo confirmado".
+
+- `/admin/casais` — casais do mês com status, contadores
+  pagos/aguardando/pendentes/recusados e busca por nome ou e-mail.
+- `/admin/casais/novo` — cadastrar casal com nome, e-mail único, senha
+  inicial (guardada só como hash, nunca exibida depois) e
+  ativo/inativo.
+- `/admin/despesas` — lançar a despesa da babá e outras despesas do
+  grupo (descrição, valor em R$ convertido para centavos, data),
+  listar as do mês e excluir com confirmação. O saldo recalcula na
+  hora e reflete no painel do casal.
+
+Editar despesa ficou para depois: por enquanto, excluir e lançar de
+novo. Sem banco em desenvolvimento, a demonstração fictícia é
+compartilhada entre admin e painel, então confirmar, recusar,
+cadastrar e lançar despesa aparecem dos dois lados.
+
 ## Status
 
-Projeto em construção, desenvolvido em blocos. Bloco 0 (repositório), fundação do Bloco 1 (Next.js, Tailwind com tokens, layout mobile), Bloco 2 (modelo Prisma/PostgreSQL, regras puras e testes) e Bloco 3 (autenticação e perfis, login ligado, áreas protegidas `/painel` e `/admin`) Bloco 4 (painel do casal, transparência do mês e histórico em leitura, com demonstração fictícia em desenvolvimento) e Bloco 5 (envio do comprovante Pix com upload validado e rota protegida) estão prontos. Confirmação pelo administrador é o Bloco 6.
+Projeto em construção, desenvolvido em blocos. Bloco 0 (repositório), fundação do Bloco 1 (Next.js, Tailwind com tokens, layout mobile), Bloco 2 (modelo Prisma/PostgreSQL, regras puras e testes) e Bloco 3 (autenticação e perfis, login ligado, áreas protegidas `/painel` e `/admin`) Bloco 4 (painel do casal, transparência do mês e histórico em leitura, com demonstração fictícia em desenvolvimento) Bloco 5 (envio do comprovante Pix com upload validado e rota protegida) e Bloco 6 (área do administrador: confirmar/recusar, casais do mês, cadastro e despesas) estão prontos. A tela de lanche é o Bloco 7.
 
 ## Fora do MVP
 

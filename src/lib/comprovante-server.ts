@@ -9,6 +9,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { demoDevAtivo } from "./auth-server";
+import { estadoDemo, pagamentoDemoDoCasal } from "./demo-server";
 import type { Sessao } from "./auth";
 import {
   MIME_COMPROVANTE,
@@ -43,49 +44,21 @@ async function apagarArquivo(ref: string | null): Promise<void> {
 }
 
 /* ---------------- Demonstração de desenvolvimento ----------------
- * Sem banco e fora de produção: estado em memória do processo,
- * claramente fictício, só para o fluxo ser testável de ponta a
- * ponta. Reiniciar o servidor volta ao estado inicial. */
+ * Estado compartilhado em demo-server.ts (painel, comprovante e
+ * admin veem as mesmas mudanças). */
 
-export interface EstadoDemoComprovante {
-  status: StatusPagamento;
-  comprovanteRef: string | null;
-  motivoRecusa: string | null;
-  enviadoEm: Date | null;
-}
-
-const globalDemo = globalThis as unknown as {
-  demoComprovantes: Map<string, EstadoDemoComprovante> | undefined;
-};
-
-function mapaDemo(): Map<string, EstadoDemoComprovante> {
-  globalDemo.demoComprovantes ??= new Map();
-  return globalDemo.demoComprovantes;
-}
+export type EstadoDemoComprovante = ReturnType<typeof pagamentoDemoDoCasal>;
 
 /** Estado demo do casal; o inicial espelha a tela 02 (AGUARDANDO). */
-export function estadoDemoComprovante(
-  casalId: string,
-): EstadoDemoComprovante {
-  const mapa = mapaDemo();
-  let estado = mapa.get(casalId);
-  if (!estado) {
-    estado = {
-      status: "AGUARDANDO",
-      comprovanteRef: null,
-      motivoRecusa: null,
-      enviadoEm: null,
-    };
-    mapa.set(casalId, estado);
-  }
-  return estado;
+export function estadoDemoComprovante(casalId: string) {
+  return pagamentoDemoDoCasal(casalId);
 }
 
 function donoDemoDaReferencia(ref: string): string | null {
-  for (const [casalId, estado] of mapaDemo()) {
-    if (estado.comprovanteRef === ref) return casalId;
-  }
-  return null;
+  const pagamento = estadoDemo().pagamentos.find(
+    (p) => p.comprovanteRef === ref,
+  );
+  return pagamento?.casalId ?? null;
 }
 
 /* ---------------- Estado atual para a tela ---------------- */
@@ -251,6 +224,8 @@ export async function enviarComprovanteDoCasal(
     estado.comprovanteRef = ref;
     estado.motivoRecusa = atualizado.motivoRecusa ?? null;
     estado.enviadoEm = agora;
+    estado.confirmadoEm = null;
+    estado.confirmadoPorNome = null;
     if (refAnterior && refAnterior !== ref) {
       await apagarArquivo(refAnterior);
     }
