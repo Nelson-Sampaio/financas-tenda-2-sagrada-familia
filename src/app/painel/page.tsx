@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { logoutAction } from "@/app/actions";
 import {
   AcoesRapidas,
@@ -41,6 +42,20 @@ export default async function PainelPage() {
       <SaldoCard visao={visao} />
 
       <AcoesRapidas />
+
+      <Link
+        href="/painel/lanche"
+        className="flex min-h-12 items-center gap-4 rounded-xl bg-gradient-to-r from-emerald-100 via-teal-50 to-orange-100 p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        <span aria-hidden className="text-4xl leading-none">🧺</span>
+        <span className="flex-1">
+          <span className="block font-bold text-primary-dark">Lanche da reunião</span>
+          <span className="block text-sm text-muted">
+            Livre escolha de cada casal, combinado por fora
+          </span>
+        </span>
+        <span aria-hidden className="font-bold text-primary">›</span>
+      </Link>
 
       <section aria-labelledby="meu-pagamento">
         <h2 id="meu-pagamento" className="text-xl font-bold">

@@ -158,9 +158,22 @@ novo. Sem banco em desenvolvimento, a demonstração fictícia é
 compartilhada entre admin e painel, então confirmar, recusar,
 cadastrar e lançar despesa aparecem dos dois lados.
 
+## Lanche da reunião
+
+Em `/painel/lanche` cada casal anota livremente o que vai levar para a
+reunião, com categorias de inspiração (salgados, doces, frutas,
+bebidas, pães, saudável) e a lista do que os casais anotaram, para
+combinar por fora e evitar repetição. O casal edita ou apaga só a
+própria anotação; o administrador vê a lista, sem editar.
+
+Como definido pelo grupo: o lanche é **livre escolha e pessoal**,
+combinado por fora. Não tem preço, carrinho, cobrança, vaquinha nem
+confirmação no app, e **nunca entra no saldo** — o arrecadado é só
+para a babá e necessidades de todos. A tela mostra esse aviso.
+
 ## Status
 
-Projeto em construção, desenvolvido em blocos. Bloco 0 (repositório), fundação do Bloco 1 (Next.js, Tailwind com tokens, layout mobile), Bloco 2 (modelo Prisma/PostgreSQL, regras puras e testes) e Bloco 3 (autenticação e perfis, login ligado, áreas protegidas `/painel` e `/admin`) Bloco 4 (painel do casal, transparência do mês e histórico em leitura, com demonstração fictícia em desenvolvimento) Bloco 5 (envio do comprovante Pix com upload validado e rota protegida) e Bloco 6 (área do administrador: confirmar/recusar, casais do mês, cadastro e despesas) estão prontos. A tela de lanche é o Bloco 7.
+Projeto em construção, desenvolvido em blocos. Bloco 0 (repositório), fundação do Bloco 1 (Next.js, Tailwind com tokens, layout mobile), Bloco 2 (modelo Prisma/PostgreSQL, regras puras e testes) e Bloco 3 (autenticação e perfis, login ligado, áreas protegidas `/painel` e `/admin`) Bloco 4 (painel do casal, transparência do mês e histórico em leitura, com demonstração fictícia em desenvolvimento) Bloco 5 (envio do comprovante Pix com upload validado e rota protegida) Bloco 6 (área do administrador: confirmar/recusar, casais do mês, cadastro e despesas) e Bloco 7 (tela de lanche ilustrativa, anotação livre fora do saldo) estão prontos. O Bloco 8 é polimento, segurança e lançamento.
 
 ## Fora do MVP
 

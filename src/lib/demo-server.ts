@@ -41,10 +41,19 @@ export interface DespesaDemo {
   lancadoPorNome: string;
 }
 
+export interface AnotacaoLancheDemo {
+  id: string;
+  casalId: string;
+  ano: number;
+  mes: number;
+  texto: string;
+}
+
 export interface EstadoDemo {
   casais: CasalDemo[];
   pagamentos: PagamentoDemo[];
   despesas: DespesaDemo[];
+  lanches: AnotacaoLancheDemo[];
   proximoId: number;
 }
 
@@ -98,6 +107,12 @@ function estadoInicial(): EstadoDemo {
         dataPagamento: new Date(ano, mes - 1, 10),
         lancadoPorNome: "Admin Exemplo (dev)",
       },
+    ],
+    // Lanche fictício de exemplo: livre, por fora, fora do saldo.
+    lanches: [
+      { id: "demo-lanche-1", casalId: "demo-casal-2", ano, mes, texto: "Bolo de cenoura (exemplo)" },
+      { id: "demo-lanche-2", casalId: "demo-casal-3", ano, mes, texto: "Suco de laranja (exemplo)" },
+      { id: "demo-lanche-3", casalId: "demo-casal-4", ano, mes, texto: "Frutas picadas (exemplo)" },
     ],
     proximoId: 100,
   };
