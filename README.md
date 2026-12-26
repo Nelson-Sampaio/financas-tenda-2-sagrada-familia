@@ -119,7 +119,7 @@ Com `DATABASE_URL` configurada, o login usa os usuários do banco
 
 ## Status
 
-Projeto em construção, desenvolvido em blocos. Bloco 0 (repositório), fundação do Bloco 1 (Next.js, Tailwind com tokens, layout mobile), Bloco 2 (modelo Prisma/PostgreSQL, regras puras e testes) e Bloco 3 (autenticação e perfis, login ligado, áreas protegidas `/painel` e `/admin`) estão prontos. Painel do casal com dados é o Bloco 4.
+Projeto em construção, desenvolvido em blocos. Bloco 0 (repositório), fundação do Bloco 1 (Next.js, Tailwind com tokens, layout mobile), Bloco 2 (modelo Prisma/PostgreSQL, regras puras e testes) e Bloco 3 (autenticação e perfis, login ligado, áreas protegidas `/painel` e `/admin`) e Bloco 4 (painel do casal, transparência do mês e histórico em leitura, com demonstração fictícia em desenvolvimento) estão prontos. Envio do comprovante Pix é o Bloco 5.
 
 ## Fora do MVP
 
