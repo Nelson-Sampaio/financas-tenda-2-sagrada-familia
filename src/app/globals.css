@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/*
+  Tokens do design system Finanças Tenda 2
+  Fonte: Figma "Finanças Tenda 2 — Design System e Fluxo"
+*/
+@theme {
+  --color-primary: #125947;
+  --color-primary-dark: #0a3d30;
+  --color-accent: #d9942e;
+  --color-bg: #faf7f0;
+  --color-surface: #ffffff;
+  --color-ink: #1a211f;
+  --color-muted: #6b7873;
+  --color-line: #e0e3db;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --primary: #125947;
+  --primary-dark: #0a3d30;
+  --accent: #d9942e;
+  --bg: #faf7f0;
+  --surface: #ffffff;
+  --ink: #1a211f;
+  --muted: #6b7873;
+  --line: #e0e3db;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
