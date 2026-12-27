@@ -39,19 +39,19 @@ body {
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Efeitos suaves da v2 (login e cards), respeitando reduced-motion. */
+/* Efeitos tímidos da v2 (login e cards), respeitando reduced-motion. */
 @keyframes tenda-fade-up {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes tenda-zoom-lento {
   from { transform: scale(1); }
-  to { transform: scale(1.08); }
+  to { transform: scale(1.025); }
 }
-.anim-fade-up { animation: tenda-fade-up 0.6s ease-out both; }
-.anim-fade-up-1 { animation: tenda-fade-up 0.6s ease-out 0.08s both; }
-.anim-fade-up-2 { animation: tenda-fade-up 0.6s ease-out 0.16s both; }
-.anim-zoom-lento { animation: tenda-zoom-lento 18s ease-in-out infinite alternate; }
+.anim-fade-up { animation: tenda-fade-up 0.35s ease-out both; }
+.anim-fade-up-1 { animation: tenda-fade-up 0.35s ease-out 0.04s both; }
+.anim-fade-up-2 { animation: tenda-fade-up 0.35s ease-out 0.08s both; }
+.anim-zoom-lento { animation: tenda-zoom-lento 28s ease-in-out infinite alternate; }
 /*
   Background único do login: a Sagrada Família ocupa a página inteira.
   Atrás, a mesma imagem ampliada e desfocada preenche a viewport sem
@@ -93,53 +93,51 @@ body {
 }
 
 /*
-  Menu "morph label": o indicador do item ativo desliza e morfa entre
-  os itens (posição/tamanho medidos no componente); rótulo e ícone do
-  ativo ganham peso/escala com transição suave.
+  Menu "morph label" tímido: o indicador do item ativo desliza curto e
+  calmo entre os itens (posição/tamanho medidos no componente); rótulo
+  e ícone do ativo mudam quase sem escala.
 */
 .nav-indicador {
   transition:
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.25s ease;
+    transform 0.28s ease-out,
+    width 0.28s ease-out,
+    height 0.28s ease-out,
+    opacity 0.18s ease;
 }
-.nav-item { transition: color 0.3s ease; }
+.nav-item { transition: color 0.2s ease; }
 .nav-item-icone {
   display: inline-flex;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.22s ease-out;
 }
-.nav-item-icone-ativo { transform: translateY(-2px) scale(1.12); }
+.nav-item-icone-ativo { transform: translateY(-1px) scale(1.04); }
 @media (min-width: 768px) {
-  .nav-item-icone-ativo { transform: translateX(2px) scale(1.1); }
+  .nav-item-icone-ativo { transform: translateX(1px) scale(1.03); }
 }
 .nav-item-rotulo {
   transition:
-    opacity 0.3s ease,
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    letter-spacing 0.35s ease;
-  opacity: 0.85;
+    opacity 0.2s ease,
+    transform 0.22s ease-out;
+  opacity: 0.9;
 }
 .nav-item-rotulo-ativo {
   font-weight: 700;
   opacity: 1;
-  transform: scale(1.06);
-  letter-spacing: 0.01em;
+  transform: scale(1.02);
 }
 
-/* Skeleton de carregamento: pulse suave sobre os blocos. */
+/* Skeleton de carregamento: pulse lento e de baixo contraste. */
 @keyframes tenda-skeleton {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
+  50% { opacity: 0.72; }
 }
-.skeleton { animation: tenda-skeleton 1.4s ease-in-out infinite; }
+.skeleton { animation: tenda-skeleton 2.2s ease-in-out infinite; }
 
-/* Toast: entra deslizando de baixo, sem prender a tela. */
+/* Toast: fade curto com deslocamento mínimo, sem salto. */
 @keyframes tenda-toast {
-  from { opacity: 0; transform: translateY(12px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-.anim-toast { animation: tenda-toast 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-toast { animation: tenda-toast 0.18s ease-out both; }
 
 /*
   Login "liquid glass": formulário translúcido com blur + saturação,
