@@ -1,18 +1,92 @@
+import Link from "next/link";
 import {
   AvisoDemonstracao,
   CabecalhoTela,
   SaldoCard,
 } from "@/components/painel-ui";
 import { exigirSessao } from "@/lib/auth-server";
-import { formatarData, nomeMes } from "@/lib/painel";
-import { carregarVisaoPainel } from "@/lib/painel-server";
+import {
+  formatarData,
+  nomeMes,
+  nomeMesCapitalizado,
+  selecionarMesFechado,
+  vizinhosMesFechado,
+} from "@/lib/painel";
+import {
+  carregarTransparencia,
+  carregarVisaoPainel,
+} from "@/lib/painel-server";
 import { formatarReais } from "@/lib/regras";
 
-/** Transparência do mês (Bloco 4), referência v2 tela 05. */
-export default async function TransparenciaPage() {
+function Barra({
+  rotulo,
+  valorCentavos,
+  percentual,
+  cor,
+}: {
+  rotulo: string;
+  valorCentavos: number;
+  percentual: number;
+  cor: string;
+}) {
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-4 text-sm">
+        <span className="font-bold">{rotulo}</span>
+        <span>
+          {formatarReais(valorCentavos)} · {percentual}%
+        </span>
+      </div>
+      <div
+        role="progressbar"
+        aria-valuenow={percentual}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={`${rotulo}: ${percentual}% do esperado no ano`}
+        className="mt-1 h-4 overflow-hidden rounded-full bg-line"
+      >
+        <div
+          className={`h-full rounded-full ${cor}`}
+          style={{ width: `${percentual}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Transparência (v2): card acumulado navegável entre meses fechados,
+ * card do mês atual e barras do ano (esperado × despesas).
+ */
+export default async function TransparenciaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ano?: string; mes?: string }>;
+}) {
   const sessao = await exigirSessao("/painel/transparencia");
-  const visao = await carregarVisaoPainel(sessao.casalId);
+  const [visao, transparencia, params] = await Promise.all([
+    carregarVisaoPainel(sessao.casalId),
+    carregarTransparencia(),
+    searchParams,
+  ]);
   const { resumo } = visao;
+  const pedido =
+    params.ano && params.mes
+      ? { ano: Number(params.ano), mes: Number(params.mes) }
+      : null;
+  const selecionado = selecionarMesFechado(
+    transparencia.serie,
+    transparencia.atual,
+    pedido,
+  );
+  const { anterior, proximo } = vizinhosMesFechado(
+    transparencia.serie,
+    transparencia.atual,
+    selecionado,
+  );
+  const barras = transparencia.barrasAno;
+  const linkMes = (m: { ano: number; mes: number }) =>
+    `/painel/transparencia?ano=${m.ano}&mes=${m.mes}`;
 
   const cartoes = [
     {
@@ -49,7 +123,89 @@ export default async function TransparenciaPage() {
 
       {visao.demonstracao ? <AvisoDemonstracao /> : null}
 
-      <SaldoCard visao={visao} />
+      <section
+        aria-label="Acumulado dos meses fechados"
+        className="overflow-hidden rounded-xl bg-primary text-white shadow-lg shadow-primary/20"
+      >
+        <div className="flex items-center justify-between bg-primary-dark px-3 py-2 text-sm">
+          {anterior ? (
+            <Link
+              href={linkMes(anterior)}
+              aria-label={`Mês anterior: ${nomeMes(anterior.mes)} de ${anterior.ano}`}
+              className="flex h-12 w-12 items-center justify-center rounded-full text-2xl font-bold focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              ←
+            </Link>
+          ) : (
+            <span aria-hidden className="flex h-12 w-12 items-center justify-center text-2xl opacity-30">
+              ←
+            </span>
+          )}
+          <span className="font-bold">
+            {selecionado
+              ? `Acumulado até ${nomeMesCapitalizado(selecionado.mes)} de ${selecionado.ano}`
+              : "Acumulado dos meses fechados"}
+          </span>
+          {proximo ? (
+            <Link
+              href={linkMes(proximo)}
+              aria-label={`Próximo mês fechado: ${nomeMes(proximo.mes)} de ${proximo.ano}`}
+              className="flex h-12 w-12 items-center justify-center rounded-full text-2xl font-bold focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              →
+            </Link>
+          ) : (
+            <span aria-hidden className="flex h-12 w-12 items-center justify-center text-2xl opacity-30">
+              →
+            </span>
+          )}
+        </div>
+        <div className="px-5 py-5">
+          {selecionado ? (
+            <>
+              <p className="text-sm text-white/80">
+                Saldo acumulado de todos os meses até aqui
+              </p>
+              <p className="mt-1 text-4xl font-bold tracking-tight">
+                {formatarReais(selecionado.acumuladoCentavos)}
+              </p>
+              <div className="mt-4 grid grid-cols-3 gap-3 text-sm">
+                <div>
+                  <p className="text-white/70">Arrecadado no mês</p>
+                  <p className="font-bold">
+                    {formatarReais(selecionado.arrecadadoCentavos)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-white/70">Gastos no mês</p>
+                  <p className="font-bold">
+                    −{formatarReais(selecionado.despesasCentavos)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-white/70">Casais pagos</p>
+                  <p className="font-bold">
+                    {selecionado.casaisConfirmados}/
+                    {transparencia.casaisAtivos}
+                  </p>
+                </div>
+              </div>
+            </>
+          ) : (
+            <p className="text-white/90">
+              Ainda não há mês fechado. Quando o primeiro mês fechar, o
+              acumulado aparece aqui e dá para navegar com as setas.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section aria-label="Mês atual">
+        <h2 className="mb-3 text-xl font-bold">
+          Mês atual · {nomeMesCapitalizado(visao.mes)} de {visao.ano}
+        </h2>
+        <SaldoCard visao={visao} />
+      </section>
 
       <section aria-label="Totais do mês" className="grid grid-cols-2 gap-3">
         {cartoes.map((cartao) => (
@@ -66,29 +222,38 @@ export default async function TransparenciaPage() {
         ))}
       </section>
 
-      <section aria-label="Progresso da meta do mês">
-        <div
-          role="progressbar"
-          aria-valuenow={resumo.progressoMetaPercentual}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label={`${resumo.progressoMetaPercentual}% da meta do mês`}
-          className="h-4 overflow-hidden rounded-full bg-line"
-        >
-          <div
-            className="h-full rounded-full bg-accent"
-            style={{ width: `${resumo.progressoMetaPercentual}%` }}
-          />
-        </div>
-        <p className="mt-2 text-sm text-muted">
-          {resumo.progressoMetaPercentual}% da meta do mês (
-          {formatarReais(resumo.metaCentavos)})
+      <section
+        aria-label={`Acúmulo do ano de ${barras.ano}`}
+        className="space-y-4 rounded-xl border border-line bg-surface p-5"
+      >
+        <h2 className="text-xl font-bold">Acúmulo de {barras.ano}</h2>
+        <Barra
+          rotulo="Arrecadação esperada no ano"
+          valorCentavos={barras.esperadoCentavos}
+          percentual={100}
+          cor="bg-line"
+        />
+        <Barra
+          rotulo="Arrecadado até agora"
+          valorCentavos={barras.arrecadadoCentavos}
+          percentual={barras.percentualArrecadado}
+          cor="bg-primary"
+        />
+        <Barra
+          rotulo="Despesas geradas no ano"
+          valorCentavos={barras.despesasCentavos}
+          percentual={barras.percentualDespesas}
+          cor="bg-accent"
+        />
+        <p className="text-sm text-muted">
+          Saldo do ano: {formatarReais(barras.saldoCentavos)}. Esperado =
+          casais ativos × contribuição × 12 meses.
         </p>
       </section>
 
       <section aria-labelledby="despesas-do-grupo">
         <h2 id="despesas-do-grupo" className="text-xl font-bold">
-          Despesas do grupo
+          Despesas do grupo neste mês
         </h2>
         {visao.despesas.length > 0 ? (
           <ul className="mt-3 space-y-3">

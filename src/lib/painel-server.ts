@@ -143,3 +143,112 @@ export async function carregarVisaoPainel(
     demonstracao: false,
   });
 }
+
+/* ---------------- Transparência acumulada (v2) ---------------- */
+
+import {
+  barrasDoAno,
+  serieAcumulada,
+  type BarrasAno,
+  type MesAcumulado,
+  type MesFinanceiro,
+} from "./painel";
+
+export interface VisaoTransparencia {
+  demonstracao: boolean;
+  atual: { ano: number; mes: number };
+  serie: MesAcumulado[];
+  barrasAno: BarrasAno;
+  casaisAtivos: number;
+}
+
+function agruparMeses(
+  pagamentos: { ano: number; mes: number; status: string; valorCentavos: number }[],
+  despesas: { ano: number; mes: number; valorCentavos: number }[],
+): MesFinanceiro[] {
+  const mapa = new Map<string, MesFinanceiro>();
+  const obter = (ano: number, mes: number) => {
+    const chave = `${ano}-${mes}`;
+    let item = mapa.get(chave);
+    if (!item) {
+      item = { ano, mes, arrecadadoCentavos: 0, despesasCentavos: 0, casaisConfirmados: 0 };
+      mapa.set(chave, item);
+    }
+    return item;
+  };
+  for (const p of pagamentos) {
+    if (p.status !== "CONFIRMADO") continue; // só confirmado entra
+    const item = obter(p.ano, p.mes);
+    item.arrecadadoCentavos += p.valorCentavos;
+    item.casaisConfirmados += 1;
+  }
+  for (const d of despesas) {
+    obter(d.ano, d.mes).despesasCentavos += d.valorCentavos;
+  }
+  return [...mapa.values()];
+}
+
+export async function carregarTransparencia(): Promise<VisaoTransparencia> {
+  const agora = new Date();
+  const atual = { ano: agora.getFullYear(), mes: agora.getMonth() + 1 };
+  if (process.env.DATABASE_URL) {
+    const { prismaV2 } = await import("./prisma");
+    const [pagamentos, despesas, casaisAtivos, mensalidadeAtual] =
+      await Promise.all([
+        prismaV2().pagamento.findMany({
+          where: { status: "CONFIRMADO" },
+          include: { mensalidade: true },
+        }),
+        prismaV2().despesa.findMany(),
+        prismaV2().casal.count({ where: { ativo: true } }),
+        prismaV2().mensalidade.findUnique({
+          where: { ano_mes: atual },
+        }),
+      ]);
+    type Pag = { status: string; valorCentavos: number; mensalidade: { ano: number; mes: number } };
+    const serie = serieAcumulada(
+      agruparMeses(
+        (pagamentos as Pag[]).map((p) => ({
+          ano: p.mensalidade.ano,
+          mes: p.mensalidade.mes,
+          status: p.status,
+          valorCentavos: p.valorCentavos,
+        })),
+        despesas as { ano: number; mes: number; valorCentavos: number }[],
+      ),
+    );
+    return {
+      demonstracao: false,
+      atual,
+      serie,
+      barrasAno: barrasDoAno(
+        serie,
+        atual.ano,
+        casaisAtivos as number,
+        mensalidadeAtual?.valorCentavos,
+      ),
+      casaisAtivos: casaisAtivos as number,
+    };
+  }
+  if (demoDevAtivo()) {
+    const estado = estadoDemo();
+    const casaisAtivos = estado.casais.filter((c) => c.ativo).length;
+    const serie = serieAcumulada(
+      agruparMeses(estado.pagamentos, estado.despesas),
+    );
+    return {
+      demonstracao: true,
+      atual,
+      serie,
+      barrasAno: barrasDoAno(serie, atual.ano, casaisAtivos),
+      casaisAtivos,
+    };
+  }
+  return {
+    demonstracao: false,
+    atual,
+    serie: [],
+    barrasAno: barrasDoAno([], atual.ano, 0),
+    casaisAtivos: 0,
+  };
+}
