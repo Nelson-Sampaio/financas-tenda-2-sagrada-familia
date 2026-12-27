@@ -20,6 +20,15 @@ O Finanças Tenda 2 Sagrada Família resolve isso com um painel simples: quanto 
 - Painel de transparência com arrecadado, despesas e saldo do mês
 - Administração compartilhada por dois administradores
 - Tela de lanche ilustrativa, para cada casal anotar o que vai levar
+- **v2 (26/12/2026)**: login com área da imagem da Sagrada Família e troca
+  da senha do primeiro acesso; perfil do casal com nome/foto dos dois
+  (um login por casal, dados de apresentação); sino de notificações para
+  todos; Pix com valor digitado e alerta acima/abaixo (só o valor definido
+  pelo admin é aceito), revisão antes de enviar; transparência acumulada
+  com navegação entre meses fechados e barras do ano; cesta de lanche por
+  categorias com publicação, card na Home e aviso de alergia; admin com
+  Card do Mês, Card do Ano, remover/reativar casal e despesas por mês de
+  referência
 
 Cada casal vê somente o próprio pagamento. Os totais do grupo são visíveis para todos os participantes; nome, status e comprovante de outro casal, não.
 
@@ -119,8 +128,11 @@ Com `DATABASE_URL` configurada, o login usa os usuários do banco
 
 ## Comprovante Pix
 
-Em `/painel/enviar-pix` o casal anexa o comprovante do mês (valor fixo
-de R$ 50,00, sem digitar). O servidor confere o tipo real do arquivo
+Em `/painel/enviar-pix` o casal digita o valor da contribuição e anexa o
+comprovante do mês. O sistema informa se o valor está acima ou abaixo do
+definido pelo administrador e, nesta versão, só aceita o valor definido
+(aceitar outro valor fica para uma versão futura). Antes de enviar há uma
+tela de revisão do comprovante. O servidor confere o tipo real do arquivo
 pelos primeiros bytes — executável renomeado é recusado —, o limite de
 4 MB e guarda o arquivo fora da pasta pública (Vercel Blob em store
 privada em produção; `.data/comprovantes/` ou `COMPROVANTES_DIR`
@@ -144,15 +156,22 @@ confirmando de novo, e registra quem confirmou e quando. **Recusar**
 pede confirmação e motivo obrigatório: o casal vê o motivo e pode
 reenviar. Sem nenhum aguardando, a tela mostra "tudo confirmado".
 
+- `/admin` — **Card do Mês** (mês de referência, saldo do mês, total de
+  casais e quantos faltam) e **Card do Ano** (ano, saldo acumulado e
+  despesas pagas acumuladas), além dos comprovantes aguardando.
 - `/admin/casais` — casais do mês com status, contadores
-  pagos/aguardando/pendentes/recusados e busca por nome ou e-mail.
+  pagos/aguardando/pendentes/recusados, busca por nome ou e-mail,
+  cadastrar casal e **remover casal** com confirmação. Remover desativa:
+  sai da contagem do mês e o acesso é barrado, mas o histórico financeiro
+  é mantido; dá para reativar.
 - `/admin/casais/novo` — cadastrar casal com nome, e-mail único, senha
   inicial (guardada só como hash, nunca exibida depois) e
   ativo/inativo.
 - `/admin/despesas` — lançar a despesa da babá e outras despesas do
-  grupo (descrição, valor em R$ convertido para centavos, data),
-  listar as do mês e excluir com confirmação. O saldo recalcula na
-  hora e reflete no painel do casal.
+  grupo com **mês de referência**, descrição, valor em R$ convertido para
+  centavos e data do pagamento (**Lançar Despesa**); listar as despesas
+  do mês escolhido e excluir com confirmação. O saldo recalcula na hora
+  e reflete no painel do casal.
 
 Editar despesa ficou para depois: por enquanto, excluir e lançar de
 novo. Sem banco em desenvolvimento, a demonstração fictícia é
@@ -161,11 +180,15 @@ cadastrar e lançar despesa aparecem dos dois lados.
 
 ## Lanche da reunião
 
-Em `/painel/lanche` cada casal anota livremente o que vai levar para a
-reunião, com categorias de inspiração (salgados, doces, frutas,
-bebidas, pães, saudável) e a lista do que os casais anotaram, para
-combinar por fora e evitar repetição. O casal edita ou apaga só a
-própria anotação; o administrador vê a lista, sem editar.
+Em `/painel/lanche` cada casal monta sua **cesta de lanche** por
+categorias clicáveis (salgados, doces, frutas, bebidas, pães, saudável):
+adiciona itens um a um, eles ficam pré-adicionados e entram na cesta com
+**Adicionar a Cesta**. A cesta fica aguardando finalização entre
+categorias; ao **Publicar Cesta de Lanche**, aparece um card clicável na
+Home de todos e os outros casais são notificados no sino. Só o casal que
+publicou edita a própria cesta. Outro casal pode avisar sobre **alergia
+dos filhos** por botão na cesta; a mensagem fica visível ao casal
+responsável e ao administrador.
 
 Como definido pelo grupo: o lanche é **livre escolha e pessoal**,
 combinado por fora. Não tem preço, carrinho, cobrança, vaquinha nem
@@ -184,9 +207,33 @@ Em produção o app exige `DATABASE_URL` e `SESSION_SECRET` forte
 (32+ caracteres) e armazenamento persistente de comprovantes;
 usuários demo nunca são aceitos fora do desenvolvimento.
 
+## v2 — decisões e pendências
+
+Decisões de 26/12/2026: um login por casal mantido, com nome/foto do
+usuário e do cônjuge como dados de apresentação (a saudação puxa o
+perfil); Pix só aceita o valor definido pelo admin, com input e alerta
+acima/abaixo; sino de notificações dentro do app para todos os usuários
+(sem push no celular nesta versão); imagem da Sagrada Família gerada
+pelo Nelson.
+
+Ficou para depois:
+
+- **Imagem final da Sagrada Família**: salvar o arquivo gerado como
+  `public/sagrada-familia.jpg`; sem ele, o login mostra um placeholder em
+  gradiente verde/âmbar.
+- **Spotify**: vincular fica para uma versão futura (registrado na tela
+  de perfil, sem implementação).
+- **Push no celular** e aceitar valor de Pix diferente do definido:
+  versões futuras.
+- **Push dos commits da v2**: feito pelo notebook do Nelson, depois
+  revisar localmente. O schema ganhou modelos novos (cesta, alergia,
+  notificações, perfil); no lançamento, rodar a migração inicial com a
+  `DATABASE_URL` real (ver docs/LANCAMENTO.md) — o Prisma Client é
+  regenerado no `npm install`.
+
 ## Status
 
-Projeto em construção, desenvolvido em blocos. Bloco 0 (repositório), fundação do Bloco 1 (Next.js, Tailwind com tokens, layout mobile), Bloco 2 (modelo Prisma/PostgreSQL, regras puras e testes) e Bloco 3 (autenticação e perfis, login ligado, áreas protegidas `/painel` e `/admin`) Bloco 4 (painel do casal, transparência do mês e histórico em leitura, com demonstração fictícia em desenvolvimento) Bloco 5 (envio do comprovante Pix com upload validado e rota protegida) Bloco 6 (área do administrador: confirmar/recusar, casais do mês, cadastro e despesas) Bloco 7 (tela de lanche ilustrativa, anotação livre fora do saldo) e Bloco 8 (polimento de segurança, Vercel Blob privado e checklist de lançamento) estão prontos. Falta executar o lançamento: push, contas e mês piloto, ver docs/LANCAMENTO.md.
+Projeto em construção, desenvolvido em blocos. Bloco 0 (repositório), fundação do Bloco 1 (Next.js, Tailwind com tokens, layout mobile), Bloco 2 (modelo Prisma/PostgreSQL, regras puras e testes) e Bloco 3 (autenticação e perfis, login ligado, áreas protegidas `/painel` e `/admin`) Bloco 4 (painel do casal, transparência do mês e histórico em leitura, com demonstração fictícia em desenvolvimento) Bloco 5 (envio do comprovante Pix com upload validado e rota protegida) Bloco 6 (área do administrador: confirmar/recusar, casais do mês, cadastro e despesas) Bloco 7 (tela de lanche ilustrativa, anotação livre fora do saldo), Bloco 8 (polimento de segurança, Vercel Blob privado e checklist de lançamento) e a **v2 de 26/12/2026** (login/perfil, notificações, Pix com valor digitado, transparência acumulada, cesta de lanche e admin com cards do mês/ano) estão prontos localmente. Falta executar o lançamento: push pelo notebook, contas e mês piloto, ver docs/LANCAMENTO.md.
 
 ## Fora do MVP
 
