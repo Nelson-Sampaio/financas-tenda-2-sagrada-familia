@@ -1,11 +1,7 @@
-import Link from "next/link";
 import { cadastrarCasalAction } from "@/app/admin/actions";
 import { FeedbackAdmin } from "@/components/admin-ui";
 import { AvisoDemonstracao, CabecalhoTela } from "@/components/painel-ui";
-import {
-  IconeCadastrarCasal,
-  IconeVoltar,
-} from "@/components/icones";
+import { IconeCadastrarCasal } from "@/components/icones";
 import { demoDevAtivo, exigirSessao } from "@/lib/auth-server";
 import { nomeMes } from "@/lib/painel";
 
@@ -24,7 +20,7 @@ export default async function NovoCasalPage({
 
   return (
     <main className="space-y-6">
-      <CabecalhoTela titulo="Cadastrar casal" subtitulo="Novo acesso ao grupo" />
+      <CabecalhoTela titulo="Cadastrar casal" />
       <FeedbackAdmin erro={erro} />
       {demoDevAtivo() ? <AvisoDemonstracao /> : null}
 
@@ -62,8 +58,7 @@ export default async function NovoCasalPage({
             className={CAMPO}
           />
           <span className="mt-1 block text-sm font-normal text-muted">
-            Combine a senha com o casal e peça para trocarem depois. Ela é
-            guardada só como hash e nunca aparece de novo na tela.
+            Combine com o casal; eles trocam no primeiro acesso.
           </span>
         </label>
         <label className="flex min-h-12 items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4">
@@ -88,16 +83,6 @@ export default async function NovoCasalPage({
         </button>
       </form>
 
-      <p className="text-sm text-muted">
-        Não é possível cadastrar dois acessos com o mesmo e-mail. Um login
-        por casal.
-      </p>
-      <Link
-        href="/admin/casais"
-        className="inline-flex min-h-12 items-center gap-2 py-3 font-bold text-primary underline focus-visible:outline-2 focus-visible:outline-accent"
-      >
-        <IconeVoltar tamanho={20} /> Voltar para casais do mês
-      </Link>
     </main>
   );
 }

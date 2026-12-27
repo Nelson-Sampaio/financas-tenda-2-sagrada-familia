@@ -3,6 +3,7 @@ import { logoutAction } from "@/app/actions";
 import { CabecalhoTela } from "@/components/painel-ui";
 import { PerfilForm } from "@/components/perfil-form";
 import {
+  IconeAjuda,
   IconePerfil,
   IconeSair,
   IconeSenha,
@@ -18,10 +19,7 @@ export default async function PerfilPage() {
 
   return (
     <main className="space-y-6">
-      <CabecalhoTela
-        titulo="Perfil"
-        subtitulo="Um acesso por casal; estes dados são a apresentação de vocês no grupo"
-      />
+      <CabecalhoTela titulo="Perfil" />
 
       <section className="rounded-xl border border-line bg-surface p-5">
         <p className="text-sm text-muted">Vocês aparecem como</p>
@@ -39,8 +37,7 @@ export default async function PerfilPage() {
         <PerfilForm perfil={perfil} />
       ) : (
         <p className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">
-          Você está como administrador, sem casal vinculado para
-          personalizar. Cada casal personaliza nomes e fotos no acesso dele.
+          Acesso de administrador.
         </p>
       )}
 
@@ -51,12 +48,12 @@ export default async function PerfilPage() {
         >
           <IconeSenha tamanho={20} /> Trocar minha senha
         </Link>
-        <div className="rounded-xl border border-dashed border-line bg-surface p-4 text-sm text-muted">
-          <p className="font-bold text-ink">Spotify</p>
-          <p className="mt-1">
-            Vincular o Spotify fica para uma versão futura, como combinado.
-          </p>
-        </div>
+        <Link
+          href="/painel/ajuda"
+          className="flex min-h-12 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <IconeAjuda tamanho={20} /> Ajuda
+        </Link>
         <form action={logoutAction}>
           <button
             type="submit"

@@ -153,16 +153,14 @@ export default async function LoginPage({
           </p>
         ) : null}
 
-        <p className="text-center text-sm text-muted">
-          Primeiro acesso com a senha do administrador?{" "}
+        <p className="text-center text-sm">
           <Link
             href="/trocar-senha"
-            className="font-bold text-primary underline focus-visible:outline-2 focus-visible:outline-accent"
+            className="inline-flex min-h-12 items-center font-bold text-primary underline focus-visible:outline-2 focus-visible:outline-accent"
           >
             Trocar minha senha
           </Link>
         </p>
-        <p className="text-center text-sm text-muted">Um acesso por casal</p>
         {demoDevAtivo() ? (
           <p className="text-center text-xs text-muted">
             Desenvolvimento: admin@exemplo.local / admin123 ou

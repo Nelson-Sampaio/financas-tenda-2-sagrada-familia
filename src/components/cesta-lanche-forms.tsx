@@ -17,7 +17,6 @@ import {
   IconeAlerta,
   IconeEnviar,
   IconeExcluir,
-  IconeVoltar,
 } from "./icones";
 
 const ESTADO_INICIAL: EstadoFormularioLanche = { ok: null, mensagem: null };
@@ -73,20 +72,12 @@ export function AdicionarItensCategoriaForm({
     return (
       <div className="space-y-4">
         <Mensagem estado={estado} />
-        <div className="grid grid-cols-2 gap-3">
-          <Link
-            href="/painel/lanche"
-            className="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-center font-bold text-white focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <IconeVoltar tamanho={20} /> Voltar às categorias
-          </Link>
-          <Link
-            href="/painel/lanche"
-            className="flex min-h-12 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 text-center font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <IconeCesta tamanho={20} /> Ver minha cesta
-          </Link>
-        </div>
+        <Link
+          href="/painel/lanche"
+          className="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-center font-bold text-white focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <IconeCesta tamanho={20} /> Ver minha cesta
+        </Link>
       </div>
     );
   }
@@ -99,7 +90,7 @@ export function AdicionarItensCategoriaForm({
       ))}
       <div>
         <label htmlFor="item-lanche" className="text-sm font-semibold text-muted">
-          Item de {categoria.toLowerCase()} que seu casal vai levar
+          Item de {categoria.toLowerCase()}
         </label>
         <div className="mt-2 flex gap-2">
           <input
@@ -130,7 +121,7 @@ export function AdicionarItensCategoriaForm({
 
       {itens.length > 0 ? (
         <section aria-label="Itens pré-adicionados">
-          <h2 className="font-bold">Pré-adicionados nesta categoria</h2>
+          <h2 className="font-bold">Pré-adicionados</h2>
           <ul className="mt-2 space-y-2">
             {itens.map((item, i) => (
               <li
@@ -152,12 +143,7 @@ export function AdicionarItensCategoriaForm({
             ))}
           </ul>
         </section>
-      ) : (
-        <p className="text-sm text-muted">
-          Adicione um item de cada vez. Eles ficam nesta lista até você
-          tocar em Adicionar a Cesta.
-        </p>
-      )}
+) : null}
 
       <Mensagem estado={estado} />
       <button

@@ -133,7 +133,7 @@ export default async function TransparenciaPage({
     <main className="space-y-6">
       <CabecalhoTela
         titulo="Transparência"
-        subtitulo={`Totais do grupo · ${nomeMes(visao.mes)} de ${visao.ano}`}
+        subtitulo={`${nomeMesCapitalizado(visao.mes)} de ${visao.ano}`}
       />
 
       {visao.demonstracao ? <AvisoDemonstracao /> : null}
@@ -178,9 +178,6 @@ export default async function TransparenciaPage({
         <div className="px-5 py-5">
           {selecionado ? (
             <>
-              <p className="text-sm text-white/80">
-                Saldo acumulado de todos os meses até aqui
-              </p>
               <p className="mt-1 text-4xl font-bold tracking-tight">
                 {formatarReais(selecionado.acumuladoCentavos)}
               </p>
@@ -207,10 +204,7 @@ export default async function TransparenciaPage({
               </div>
             </>
           ) : (
-            <p className="text-white/90">
-              Ainda não há mês fechado. Quando o primeiro mês fechar, o
-              acumulado aparece aqui e dá para navegar com as setas.
-            </p>
+            <p className="text-white/90">Ainda não há mês fechado.</p>
           )}
         </div>
       </section>
@@ -218,7 +212,7 @@ export default async function TransparenciaPage({
       <section aria-label="Mês atual">
         <h2 className="mb-3 flex items-center gap-2 text-xl font-bold">
           <IconeCalendario tamanho={24} className="text-primary" />
-          Mês atual · {nomeMesCapitalizado(visao.mes)} de {visao.ano}
+          Mês atual
         </h2>
         <SaldoCard visao={visao} />
       </section>
@@ -248,26 +242,25 @@ export default async function TransparenciaPage({
           de {barras.ano}
         </h2>
         <Barra
-          rotulo="Arrecadação esperada no ano"
+          rotulo="Esperado no ano"
           valorCentavos={barras.esperadoCentavos}
           percentual={100}
           cor="bg-line"
         />
         <Barra
-          rotulo="Arrecadado até agora"
+          rotulo="Arrecadado"
           valorCentavos={barras.arrecadadoCentavos}
           percentual={barras.percentualArrecadado}
           cor="bg-primary"
         />
         <Barra
-          rotulo="Despesas geradas no ano"
+          rotulo="Despesas"
           valorCentavos={barras.despesasCentavos}
           percentual={barras.percentualDespesas}
           cor="bg-accent"
         />
         <p className="text-sm text-muted">
-          Saldo do ano: {formatarReais(barras.saldoCentavos)}. Esperado =
-          casais ativos × contribuição × 12 meses.
+          Saldo do ano: {formatarReais(barras.saldoCentavos)}
         </p>
       </section>
 
@@ -305,10 +298,6 @@ export default async function TransparenciaPage({
         )}
       </section>
 
-      <p className="text-sm text-muted">
-        Você vê os totais e o seu status. Status e comprovantes de outros
-        casais não são exibidos.
-      </p>
     </main>
   );
 }

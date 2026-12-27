@@ -6,7 +6,6 @@ import {
   IconeCadastrarCasal,
   IconeCasais,
   IconeStatus,
-  IconeVoltar,
 } from "@/components/icones";
 import { filtrarCasais } from "@/lib/admin";
 import { carregarVisaoAdmin } from "@/lib/admin-server";
@@ -98,12 +97,6 @@ export default async function CasaisPage({
         )}
       </section>
 
-      <Link
-        href="/admin"
-        className="inline-flex min-h-12 items-center gap-2 py-3 font-bold text-primary underline focus-visible:outline-2 focus-visible:outline-accent"
-      >
-        <IconeVoltar tamanho={20} /> Voltar para confirmar pagamentos
-      </Link>
     </main>
   );
 }

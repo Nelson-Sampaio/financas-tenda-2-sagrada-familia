@@ -158,11 +158,6 @@ export function EnviarComprovanteForm({
         >
           <IconeArquivo tamanho={22} /> Revisar comprovante
         </button>
-        {!podeRevisar ? (
-          <p className="text-center text-xs text-muted">
-            Digite o valor definido e anexe o comprovante para revisar.
-          </p>
-        ) : null}
       </div>
 
       {revisando ? (
@@ -189,14 +184,7 @@ export function EnviarComprovanteForm({
               <dt className="text-muted">Arquivo</dt>
               <dd className="min-w-0 truncate font-bold">{nomeArquivo}</dd>
             </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">Depois de enviar</dt>
-              <dd className="font-bold">Aguardando confirmação</dd>
-            </div>
           </dl>
-          <p className="text-sm text-muted">
-            O saldo do grupo só muda quando o administrador confirmar.
-          </p>
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"

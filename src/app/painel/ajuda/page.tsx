@@ -1,10 +1,5 @@
 import { CabecalhoTela } from "@/components/painel-ui";
-import {
-  IconeCesta,
-  IconeCasais,
-  IconePix,
-  IconeStatus,
-} from "@/components/icones";
+import { IconeCasais, IconePix, IconeStatus } from "@/components/icones";
 import { exigirSessao } from "@/lib/auth-server";
 
 /** Ajuda simples do casal (Bloco 4). */
@@ -15,30 +10,24 @@ export default async function AjudaPage() {
       Icone: IconePix,
       pergunta: "Como funciona a mensalidade?",
       resposta:
-        "Cada casal contribui com R$ 50,00 por mês. O valor arrecadado é usado só para a babá e outras necessidades de todos do grupo.",
-    },
-    {
-      Icone: IconeCesta,
-      pergunta: "E o lanche da reunião?",
-      resposta:
-        "O lanche é livre escolha de cada casal, combinado por fora. Ele não entra no valor do grupo nem no saldo.",
+        "R$ 50,00 por mês, para a babá e necessidades do grupo.",
     },
     {
       Icone: null,
       pergunta: "O que significam os status?",
       resposta:
-        "Pendente: comprovante ainda não enviado. Aguardando: comprovante enviado, esperando confirmação. Pago: confirmado e já dentro do saldo. Recusado: o motivo aparece no seu histórico para você enviar de novo.",
+        "Pendente: não enviado. Aguardando: esperando confirmação. Pago: confirmado. Recusado: motivo no histórico; envie de novo.",
     },
     {
       Icone: IconeCasais,
       pergunta: "Quem vê o meu pagamento?",
       resposta:
-        "Você vê o seu status e os totais do grupo. Status e comprovantes de outros casais não são exibidos para você.",
+        "Você vê seu status e os totais do grupo. Outros casais não são exibidos.",
     },
   ];
   return (
     <main className="space-y-6">
-      <CabecalhoTela titulo="Ajuda" subtitulo="Como funciona o Tenda 2" />
+      <CabecalhoTela titulo="Ajuda" />
       <div className="space-y-3">
         {itens.map((item) => (
           <section

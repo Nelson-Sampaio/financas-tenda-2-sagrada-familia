@@ -12,10 +12,7 @@ export default async function HistoricoPage() {
 
   return (
     <main className="space-y-6">
-      <CabecalhoTela
-        titulo="Histórico"
-        subtitulo="Depósitos: mês de referência, valor e status"
-      />
+      <CabecalhoTela titulo="Histórico" />
 
       {visao.demonstracao ? <AvisoDemonstracao /> : null}
 
@@ -39,9 +36,6 @@ export default async function HistoricoPage() {
                     {formatarReais(item.valorCentavos)}
                   </span>
                 </p>
-                <p className="text-sm text-muted">
-                  Mensalidade {formatarReais(item.valorCentavos)}
-                </p>
                 {item.status === "RECUSADO" && item.motivoRecusa ? (
                   <p className="mt-1 text-sm text-red-800">
                     Motivo: {item.motivoRecusa}
@@ -59,8 +53,8 @@ export default async function HistoricoPage() {
           </span>
           <p className="mt-3 text-sm text-muted">
             {sessao.perfil === "ADMIN"
-            ? "Você está como administrador, sem histórico de casal vinculado."
-              : "Nenhum pagamento no seu histórico ainda."}
+              ? "Acesso de administrador."
+              : "Nenhum pagamento ainda."}
           </p>
         </div>
       )}

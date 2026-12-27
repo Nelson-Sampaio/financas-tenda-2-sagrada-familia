@@ -6,11 +6,9 @@ import {
   IconeCategoriaLanche,
   IconeCesta,
   IconeEditar,
-  IconeInfo,
 } from "@/components/icones";
 import { exigirSessao } from "@/lib/auth-server";
 import {
-  AVISO_LANCHE,
   CATEGORIAS_LANCHE,
   agruparItensPorCategoria,
   slugDaCategoria,
@@ -21,7 +19,7 @@ import { nomeMesCapitalizado } from "@/lib/painel";
 /**
  * Lanche da reunião (v2): categorias clicáveis, cesta aguardando
  * finalização, publicação com notificação e cestas do grupo.
- * Livre e por fora: nunca entra no saldo.
+ * Acesso só pelo ícone Lanche do menu inferior.
  */
 export default async function LanchePage() {
   const sessao = await exigirSessao("/painel/lanche");
@@ -35,39 +33,14 @@ export default async function LanchePage() {
         <h1 className="text-[32px] font-bold leading-tight tracking-tight">
           Lanche da reunião
         </h1>
-        <p className="mt-1 text-[15px] text-muted">
-          Livre escolha de cada casal
-        </p>
       </header>
 
       {demonstracao ? <AvisoDemonstracao /> : null}
 
-      <section
-        aria-label="Compartilhar também é cuidar"
-        className="relative overflow-hidden rounded-xl bg-gradient-to-r from-emerald-100 via-teal-50 to-orange-100 px-5 py-6"
-      >
-        <span aria-hidden className="absolute right-6 top-4 h-8 w-8 rounded-full bg-amber-400" />
-        <span aria-hidden className="absolute bottom-5 right-16 h-6 w-6 rounded-full bg-violet-400" />
-        <span aria-hidden className="absolute bottom-8 right-5 h-8 w-8 rounded-full bg-red-400" />
-        <div className="flex items-center gap-4">
-          <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-surface/80 text-accent shadow-sm">
-            <IconeCesta tamanho={48} />
-          </span>
-          <p className="text-2xl font-bold leading-snug text-primary-dark">
-            Compartilhar
-            <br />
-            também é <span className="text-accent">cuidar</span>
-          </p>
-        </div>
-      </section>
-
       <section aria-labelledby="categorias-lanche">
         <h2 id="categorias-lanche" className="text-xl font-bold">
-          Monte sua cesta por categoria
+          Categorias
         </h2>
-        <p className="mt-1 text-sm text-muted">
-          Toque numa categoria para adicionar itens.
-        </p>
         <ul className="mt-3 grid grid-cols-3 gap-3">
           {CATEGORIAS_LANCHE.map((categoria) => {
             const naCesta =
@@ -112,8 +85,8 @@ export default async function LanchePage() {
             <>
               <p className="mt-1 text-sm text-muted">
                 {minhaCesta.status === "PUBLICADA"
-                  ? "Publicada para o grupo. Só o seu casal edita esta lista."
-                  : "Aguardando finalização: abra outra categoria ou publique quando terminar."}
+                  ? "Publicada para o grupo."
+                  : "Aguardando finalização."}
               </p>
               <div className="mt-3 space-y-3">
                 {agruparItensPorCategoria(minhaCesta.itens).map((grupo) => (
@@ -147,31 +120,21 @@ export default async function LanchePage() {
               ) : null}
             </>
           ) : (
-            <p className="mt-1 text-sm text-muted">
-              Sua cesta está vazia. Toque numa categoria acima e adicione o
-              que seu casal vai levar.
-            </p>
+            <p className="mt-1 text-sm text-muted">Sua cesta está vazia.</p>
           )}
         </section>
       ) : (
         <p className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">
-          Você está como administrador e pode ver as cestas abaixo. Quem
-          monta a cesta é cada casal, no acesso dele.
+          Acesso de administrador.
         </p>
       )}
-
-      <p className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-        <IconeInfo tamanho={22} className="mt-0.5 shrink-0 text-accent" />
-        <span>{AVISO_LANCHE}</span>
-      </p>
 
       <section aria-labelledby="cestas-grupo">
         <h2 id="cestas-grupo" className="text-xl font-bold">
           Cestas publicadas
         </h2>
         <p className="mt-1 text-sm text-muted">
-          {nomeMesCapitalizado(agora.getMonth() + 1)} de {agora.getFullYear()}{" "}
-          · para ver as opções e avisar sobre alergias
+          {nomeMesCapitalizado(agora.getMonth() + 1)} de {agora.getFullYear()}
         </p>
         {publicadas.length > 0 ? (
           <ul className="mt-3 space-y-3">
@@ -199,7 +162,7 @@ export default async function LanchePage() {
           </ul>
         ) : (
           <p className="mt-3 rounded-xl border border-line bg-surface p-4 text-sm text-muted">
-            Nenhuma cesta publicada ainda neste mês.
+            Nenhuma cesta publicada neste mês.
           </p>
         )}
       </section>

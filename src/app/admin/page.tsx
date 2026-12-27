@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { logoutAction } from "@/app/actions";
 import {
   CardAguardando,
@@ -8,12 +7,7 @@ import {
 } from "@/components/admin-ui";
 import { SinoNotificacoes } from "@/components/sino-notificacoes";
 import { AvisoDemonstracao, CabecalhoTela } from "@/components/painel-ui";
-import {
-  IconeCadastrarCasal,
-  IconeCasais,
-  IconeDespesas,
-  IconeSair,
-} from "@/components/icones";
+import { IconeSair } from "@/components/icones";
 import { exigirSessao } from "@/lib/auth-server";
 import { carregarVisaoAdmin } from "@/lib/admin-server";
 import { contarNaoLidas } from "@/lib/notificacoes";
@@ -64,27 +58,6 @@ export default async function AdminPage({
 
       <CardsMesAnoAdmin visao={visao} />
 
-      <nav aria-label="Área do administrador" className="grid grid-cols-3 gap-2">
-        {[
-          { rotulo: "Casais do mês", Icone: IconeCasais, href: "/admin/casais" },
-          { rotulo: "Despesas", Icone: IconeDespesas, href: "/admin/despesas" },
-          {
-            rotulo: "Cadastrar casal",
-            Icone: IconeCadastrarCasal,
-            href: "/admin/casais/novo",
-          },
-        ].map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg border border-line bg-surface px-2 py-2 text-center text-sm font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <item.Icone tamanho={24} />
-            {item.rotulo}
-          </Link>
-        ))}
-      </nav>
-
       {aguardando > 0 ? (
         <section aria-label="Comprovantes aguardando confirmação" className="space-y-3">
           {visao.aguardando.map((item) => (
@@ -95,10 +68,6 @@ export default async function AdminPage({
         <TudoConfirmado visao={visao} />
       )}
 
-      <p className="text-sm text-muted">
-        Você está como {sessao.nome} (administrador). Confirmar entra no
-        saldo uma vez só; recusar exige motivo e o casal pode reenviar.
-      </p>
     </main>
   );
 }

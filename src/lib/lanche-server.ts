@@ -1,8 +1,8 @@
 /**
  * Lanche da reunião no servidor (Bloco 7): Prisma quando há
  * DATABASE_URL; sem banco e fora de produção, demonstração fictícia
- * compartilhada (demo-server). Anotação livre por casal, combinada
- * por fora, nunca entra no saldo. Edição só do próprio casal:
+ * compartilhada (demo-server). Anotação livre por casal, sem preço,
+ * carrinho ou cobrança. Edição só do próprio casal:
  * salvar/apagar sempre opera sobre o casalId da sessão, sem aceitar
  * id de anotação de fora. Admin vê a lista, não edita.
  * Nunca importar em componente cliente.
@@ -122,7 +122,7 @@ export async function salvarAnotacaoLanche(
       update: { texto: validacao.texto },
       create: { casalId: sessao.casalId, ano, mes, texto: validacao.texto },
     });
-    return { ok: true, mensagem: "Anotado para o grupo! Combinem os detalhes por fora." };
+    return { ok: true, mensagem: "Anotado para o grupo!" };
   }
   if (demoDevAtivo()) {
     const estado = estadoDemo();
@@ -140,7 +140,7 @@ export async function salvarAnotacaoLanche(
         texto: validacao.texto,
       });
     }
-    return { ok: true, mensagem: "Anotado para o grupo! Combinem os detalhes por fora." };
+    return { ok: true, mensagem: "Anotado para o grupo!" };
   }
   return SEM_BANCO;
 }
@@ -160,7 +160,7 @@ export async function apagarAnotacaoLanche(
     if (resultado.count === 0) {
       return { ok: false, erro: "Seu casal ainda não tem anotação neste mês." };
     }
-    return { ok: true, mensagem: "Anotação apagada. Vocês podem anotar outra quando quiserem." };
+    return { ok: true, mensagem: "Anotação apagada." };
   }
   if (demoDevAtivo()) {
     const estado = estadoDemo();
@@ -171,7 +171,7 @@ export async function apagarAnotacaoLanche(
       return { ok: false, erro: "Seu casal ainda não tem anotação neste mês." };
     }
     estado.lanches.splice(indice, 1);
-    return { ok: true, mensagem: "Anotação apagada. Vocês podem anotar outra quando quiserem." };
+    return { ok: true, mensagem: "Anotação apagada." };
   }
   return SEM_BANCO;
 }
@@ -470,7 +470,7 @@ export async function publicarCesta(sessao: Sessao): Promise<ResultadoLanche> {
   const verificacao = podePublicarCesta(cesta);
   if (!verificacao.ok) return { ok: false, erro: verificacao.erro as string };
   if (verificacao.jaPublicada) {
-    return { ok: true, mensagem: "Sua cesta já está publicada para o grupo." };
+    return { ok: true, mensagem: "Sua cesta já está publicada." };
   }
   const agora = new Date();
   let nomeCasal = sessao.nome;
@@ -503,21 +503,21 @@ export async function publicarCesta(sessao: Sessao): Promise<ResultadoLanche> {
     ...outrosCasais.map((casalId) => ({
       tipo: "CESTA_PUBLICADA" as const,
       titulo: "Cesta de lanche publicada",
-      texto: `${nomeCasal} publicaram a cesta de lanche da reunião. Toque para ver os itens.`,
-      href: `/painel/lanche/cesta/${cesta.id}`,
+      texto: `${nomeCasal} publicaram a cesta de lanche.`,
+      href: "/painel/lanche",
       casalId,
     })),
     {
       tipo: "CESTA_PUBLICADA" as const,
       titulo: "Cesta de lanche publicada",
-      texto: `${nomeCasal} publicaram a cesta de lanche da reunião.`,
-      href: `/painel/lanche/cesta/${cesta.id}`,
+      texto: `${nomeCasal} publicaram a cesta de lanche.`,
+      href: "/painel/lanche",
       perfilDestino: "ADMIN" as const,
     },
   ]);
   return {
     ok: true,
-    mensagem: "Cesta publicada! Os outros casais foram notificados para ver as opções da semana.",
+    mensagem: "Cesta publicada!",
   };
 }
 
@@ -572,19 +572,19 @@ export async function avisarAlergia(
       tipo: "ALERGIA",
       titulo: "Aviso de alergia",
       texto: `${nomeRemetente} avisaram sobre alergia na sua cesta: ${validacao.texto}`,
-      href: `/painel/lanche/cesta/${cestaId}`,
+      href: "/painel/lanche",
       casalId: cesta.casalId,
     },
     {
       tipo: "ALERGIA",
       titulo: "Aviso de alergia",
       texto: `${nomeRemetente} avisaram sobre alergia na cesta de ${cesta.casalNome}: ${validacao.texto}`,
-      href: `/painel/lanche/cesta/${cestaId}`,
+      href: "/painel/lanche",
       perfilDestino: "ADMIN",
     },
   ]);
   return {
     ok: true,
-    mensagem: "Aviso enviado ao casal responsável pelo lanche. Obrigado por cuidar!",
+    mensagem: "Aviso enviado ao casal responsável.",
   };
 }

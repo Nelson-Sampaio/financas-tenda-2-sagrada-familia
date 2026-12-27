@@ -16,8 +16,7 @@ export default async function TrocarSenhaPage() {
           Trocar senha
         </h1>
         <p className="mt-1 text-[15px] text-muted">
-          No primeiro acesso, troque a senha que o administrador gerou por
-          uma senha só do seu casal.
+          Troque a senha gerada pelo administrador.
         </p>
       </header>
       <TrocarSenhaForm emailInicial={sessao?.email ?? ""} />

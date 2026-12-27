@@ -1,16 +1,14 @@
-import Link from "next/link";
 import {
   excluirDespesaAction,
   lancarDespesaAction,
 } from "@/app/admin/actions";
-import { FeedbackAdmin, ResumoAdmin } from "@/components/admin-ui";
+import { FeedbackAdmin } from "@/components/admin-ui";
 import { AvisoDemonstracao, CabecalhoTela } from "@/components/painel-ui";
 import {
   IconeBuscar,
   IconeCuidar,
   IconeDespesas,
   IconeExcluir,
-  IconeVoltar,
 } from "@/components/icones";
 import { carregarVisaoAdmin } from "@/lib/admin-server";
 import { exigirSessao } from "@/lib/auth-server";
@@ -38,13 +36,9 @@ export default async function DespesasPage({
 
   return (
     <main className="space-y-6">
-      <CabecalhoTela
-        titulo="Despesas"
-        subtitulo="Lançar saída do mês"
-      />
+      <CabecalhoTela titulo="Despesas" />
       <FeedbackAdmin msg={msg} erro={erro} />
       {visao.demonstracao ? <AvisoDemonstracao /> : null}
-      <ResumoAdmin visao={visao} />
 
       <form action={lancarDespesaAction} className="space-y-5">
         <label className="block font-bold">
@@ -86,24 +80,6 @@ export default async function DespesasPage({
             className={CAMPO}
           />
         </label>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-xl border border-line bg-surface p-4">
-            <p className="text-xs font-bold tracking-wide text-muted">
-              SALDO ATUAL
-            </p>
-            <p className="mt-1 text-xl font-bold">
-              {formatarReais(visao.resumo.saldoCentavos)}
-            </p>
-            <p className="text-sm text-muted">antes da despesa</p>
-          </div>
-          <div className="rounded-xl border border-line bg-surface p-4">
-            <p className="text-xs font-bold tracking-wide text-muted">
-              APÓS LANÇAR
-            </p>
-            <p className="mt-1 text-xl font-bold">saldo recalculado</p>
-            <p className="text-sm text-muted">confira no resumo acima</p>
-          </div>
-        </div>
         <button
           type="submit"
           className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-bold text-white transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -152,9 +128,6 @@ export default async function DespesasPage({
                   <p className="font-bold">{despesa.descricao}</p>
                   <p className="text-sm text-muted">
                     {formatarData(despesa.dataPagamento)}
-                    {despesa.lancadoPorNome
-                      ? ` · lançado por ${despesa.lancadoPorNome}`
-                      : ""}
                   </p>
                 </div>
                 <p className="shrink-0 font-bold">
@@ -195,12 +168,6 @@ export default async function DespesasPage({
         )}
       </section>
 
-      <Link
-        href="/admin"
-        className="inline-flex min-h-12 items-center gap-2 py-3 font-bold text-primary underline focus-visible:outline-2 focus-visible:outline-accent"
-      >
-        <IconeVoltar tamanho={20} /> Voltar para confirmar pagamentos
-      </Link>
     </main>
   );
 }

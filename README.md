@@ -26,7 +26,7 @@ O Finanças Tenda 2 Sagrada Família resolve isso com um painel simples: quanto 
   todos; Pix com valor digitado e alerta acima/abaixo (só o valor definido
   pelo admin é aceito), revisão antes de enviar; transparência acumulada
   com navegação entre meses fechados e barras do ano; cesta de lanche por
-  categorias com publicação, card na Home e aviso de alergia; admin com
+  categorias com publicação e aviso de alergia; admin com
   Card do Mês, Card do Ano, remover/reativar casal e despesas por mês de
   referência
 
@@ -189,8 +189,8 @@ Em `/painel/lanche` cada casal monta sua **cesta de lanche** por
 categorias clicáveis (salgados, doces, frutas, bebidas, pães, saudável):
 adiciona itens um a um, eles ficam pré-adicionados e entram na cesta com
 **Adicionar a Cesta**. A cesta fica aguardando finalização entre
-categorias; ao **Publicar Cesta de Lanche**, aparece um card clicável na
-Home de todos e os outros casais são notificados no sino. Só o casal que
+categorias; ao **Publicar Cesta de Lanche**, os outros casais são
+notificados no sino (a notificação abre a área do lanche). Só o casal que
 publicou edita a própria cesta. Outro casal pode avisar sobre **alergia
 dos filhos** por botão na cesta; a mensagem fica visível ao casal
 responsável e ao administrador.
@@ -198,7 +198,16 @@ responsável e ao administrador.
 Como definido pelo grupo: o lanche é **livre escolha e pessoal**,
 combinado por fora. Não tem preço, carrinho, cobrança, vaquinha nem
 confirmação no app, e **nunca entra no saldo** — o arrecadado é só
-para a babá e necessidades de todos. A tela mostra esse aviso.
+para a babá e necessidades de todos. Por pedido do Nelson na limpeza
+de layout de 27/12/2026, esse aviso **não aparece mais em nenhuma
+tela**; a regra continua valendo no sistema.
+
+**Navegação (limpeza de layout de 27/12/2026):** menu inferior do
+casal Início/Lanche/Pix/Transparência/Perfil e do admin
+Início/Casais/Pix/Despesas/Lanche. A cesta é acessada **somente pelo
+ícone Lanche do menu** — sem card da cesta, banner nem ações rápidas
+na Home. Histórico fica no link "Ver histórico" da Home e Ajuda no
+Perfil.
 
 ## Lançamento
 
@@ -230,8 +239,8 @@ Ficou para depois:
   (`sagr.familia3.png`) desfocada como textura atrás. As outras duas
   (`sagr.familia2.png`, `sagr.familia4.png`) ficam guardadas para usos
   futuros.
-- **Spotify**: vincular fica para uma versão futura (registrado na tela
-  de perfil, sem implementação).
+- **Spotify**: vincular fica para uma versão futura (sem
+  implementação; o card saiu do perfil na limpeza de layout).
 - **Push no celular** e aceitar valor de Pix diferente do definido:
   versões futuras.
 - **Push dos commits da v2**: feito pelo notebook do Nelson e

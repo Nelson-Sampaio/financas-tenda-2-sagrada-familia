@@ -331,7 +331,7 @@ export async function confirmarPagamentoAdmin(
     await criarNotificacoes([{
       tipo: "PAGAMENTO_CONFIRMADO",
       titulo: "Pagamento confirmado",
-      texto: "Seu comprovante foi confirmado pelo administrador e entrou no saldo do grupo.",
+      texto: "Seu comprovante foi confirmado.",
       href: "/painel/historico",
       casalId,
     }]);
@@ -353,7 +353,7 @@ export async function confirmarPagamentoAdmin(
     await criarNotificacoes([{
       tipo: "PAGAMENTO_CONFIRMADO",
       titulo: "Pagamento confirmado",
-      texto: "Seu comprovante foi confirmado pelo administrador e entrou no saldo do grupo.",
+      texto: "Seu comprovante foi confirmado.",
       href: "/painel/historico",
       casalId,
     }]);

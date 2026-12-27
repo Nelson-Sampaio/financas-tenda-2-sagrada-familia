@@ -31,7 +31,7 @@ export default async function NotificacoesPage() {
       <CabecalhoTela
         titulo="Notificações"
         subtitulo={
-          naoLidas > 0 ? `${naoLidas} não lidas` : "Tudo lido por aqui"
+          naoLidas > 0 ? `${naoLidas} não lidas` : "Tudo lido"
         }
       />
       {notificacoes.some((n) => !n.lida && !n.derivada) ? (
@@ -94,10 +94,7 @@ export default async function NotificacoesPage() {
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
             <IconeSino tamanho={36} />
           </span>
-          <p className="mt-3 text-sm text-muted">
-            Nenhuma notificação por enquanto. Cestas de lanche, avisos de
-            alergia e lembretes da contribuição aparecem aqui.
-          </p>
+          <p className="mt-3 text-sm text-muted">Nenhuma notificação.</p>
         </div>
       )}
     </main>

@@ -62,10 +62,10 @@ export function notificacoesDerivadas(entrada: {
       titulo: "Contribuição mensal",
       texto:
         entrada.meuStatus === "AGUARDANDO"
-          ? `Seu comprovante de ${entrada.mesNome} está aguardando confirmação do administrador.`
+          ? `Comprovante de ${entrada.mesNome} aguardando confirmação.`
           : entrada.meuStatus === "RECUSADO"
-            ? `Seu comprovante de ${entrada.mesNome} foi recusado. Veja o motivo e envie novamente.`
-            : `Está chegando o dia de efetuar o pagamento da contribuição mensal de ${entrada.mesNome}.`,
+            ? `Comprovante de ${entrada.mesNome} recusado. Veja o motivo e reenvie.`
+            : `Contribuição de ${entrada.mesNome} ainda não enviada.`,
       href: "/painel/enviar-pix",
       criadoEm: agora,
       lida: false,
@@ -77,7 +77,7 @@ export function notificacoesDerivadas(entrada: {
       id: "derivada-vez-do-lanche",
       tipo: "VEZ_DO_LANCHE",
       titulo: "Lanche da reunião",
-      texto: "Essa semana é sua vez de levar o lanche: sua cesta está publicada para o grupo.",
+      texto: "Sua cesta está publicada para o grupo.",
       href: "/painel/lanche",
       criadoEm: agora,
       lida: false,

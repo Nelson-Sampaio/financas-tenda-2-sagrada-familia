@@ -5,9 +5,8 @@ import { usePathname } from "next/navigation";
 import type { ComponentType } from "react";
 import {
   IconeCasais,
-  IconeConfirmar,
+  IconeCesta,
   IconeDespesas,
-  IconeHistorico,
   IconeInicio,
   IconePerfil,
   IconePix,
@@ -23,7 +22,7 @@ interface ItemNav {
 
 const itemsCasal: ItemNav[] = [
   { label: "Início", Icone: IconeInicio, href: "/painel" },
-  { label: "Histórico", Icone: IconeHistorico, href: "/painel/historico" },
+  { label: "Lanche", Icone: IconeCesta, href: "/painel/lanche" },
   { label: "Transpar.", Icone: IconeTransparencia, href: "/painel/transparencia" },
   { label: "Perfil", Icone: IconePerfil, href: "/painel/perfil" },
 ];
@@ -32,12 +31,14 @@ const itemsAdmin: ItemNav[] = [
   { label: "Início", Icone: IconeInicio, href: "/admin" },
   { label: "Casais", Icone: IconeCasais, href: "/admin/casais" },
   { label: "Despesas", Icone: IconeDespesas, href: "/admin/despesas" },
-  { label: "Confirmar", Icone: IconeConfirmar, href: "/admin" },
+  { label: "Lanche", Icone: IconeCesta, href: "/painel/lanche" },
 ];
 
 /**
- * Navegação inferior mobile com botão central Pix (referências v2).
- * Na área do admin, os itens são Início/Casais/Despesas/Confirmar.
+ * Navegação inferior mobile com botão central Pix.
+ * Casal: Início/Lanche/Pix/Transpar./Perfil (cesta só por aqui).
+ * Admin: Início/Casais/Pix/Despesas/Lanche. Lanche ativo também
+ * nas subrotas /painel/lanche/*.
  * Ícones Phosphor duotone; ativo em verde + negrito + indicador,
  * sem depender só da cor.
  */

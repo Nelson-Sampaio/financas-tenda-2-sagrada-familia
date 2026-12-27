@@ -131,13 +131,13 @@ export function mensagemValorPix(
 ): string {
   switch (comparacao) {
     case "IGUAL":
-      return `Valor confere com a contribuição definida: ${valorDefinidoFormatado}.`;
+      return `Valor confere: ${valorDefinidoFormatado}.`;
     case "ACIMA":
-      return `Esse valor está acima do definido pelo administrador (${valorDefinidoFormatado}). Nesta versão só é aceito o valor definido.`;
+      return `Valor acima do definido (${valorDefinidoFormatado}).`;
     case "ABAIXO":
-      return `Esse valor está abaixo do definido pelo administrador (${valorDefinidoFormatado}). Nesta versão só é aceito o valor definido.`;
+      return `Valor abaixo do definido (${valorDefinidoFormatado}).`;
     default:
-      return `Digite o valor da contribuição. O valor definido pelo administrador é ${valorDefinidoFormatado}.`;
+      return `Valor definido: ${valorDefinidoFormatado}.`;
   }
 }
 

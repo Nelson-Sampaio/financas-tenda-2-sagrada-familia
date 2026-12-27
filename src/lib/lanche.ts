@@ -1,15 +1,13 @@
 /**
  * Lanche da reunião (Bloco 7) — funções puras/testáveis.
- * Regra inegociável: lanche é livre escolha e pessoal, cada casal
- * define o que vai levar, combinado por fora. Sem preço, carrinho,
- * cobrança, vaquinha, confirmação ou mistura com o saldo.
+ * Regra inegociável (vale no sistema, sem aviso nas telas desde a
+ * limpeza de layout de 27/12/2026): lanche é livre escolha e
+ * pessoal. Sem preço, carrinho, cobrança, vaquinha, confirmação
+ * ou mistura com o saldo.
  */
 import { saldoComLanches, type AnotacaoLancheLike } from "./regras";
 
 export const LIMITE_TEXTO_LANCHE = 120;
-
-export const AVISO_LANCHE =
-  "O lanche é combinado por fora e não entra no valor do grupo. O arrecadado é só para a babá e necessidades de todos.";
 
 export const CATEGORIAS_LANCHE = [
   { rotulo: "Salgados", fundo: "bg-orange-100" },

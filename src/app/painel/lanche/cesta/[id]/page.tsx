@@ -6,15 +6,12 @@ import {
   IconeAdicionar,
   IconeAlergia,
   IconeCategoriaLanche,
-  IconeEditar,
   IconeExcluir,
-  IconeInfo,
   IconeVoltar,
 } from "@/components/icones";
 import { removerItemCestaAction } from "@/app/painel/lanche/actions";
 import { exigirSessao } from "@/lib/auth-server";
 import {
-  AVISO_LANCHE,
   agruparItensPorCategoria,
   podeAvisarAlergia,
   podeVerAlergias,
@@ -93,15 +90,6 @@ export default async function CestaPage({
         </p>
       )}
 
-      {cesta.ehMinha ? (
-        <Link
-          href="/painel/lanche"
-          className="flex min-h-12 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
-        >
-          <IconeEditar tamanho={20} /> Editar cesta nas categorias
-        </Link>
-      ) : null}
-
       {podeAvisarAlergia(sessao.casalId, cesta) ? (
         <section className="rounded-xl border border-amber-200 bg-amber-50 p-5">
           <AvisarAlergiaForm cestaId={cesta.id} />
@@ -131,21 +119,17 @@ export default async function CestaPage({
             </ul>
           ) : (
             <p className="mt-3 rounded-xl border border-line bg-surface p-4 text-sm text-muted">
-              Nenhum aviso de alergia para esta cesta.
+              Nenhum aviso de alergia.
             </p>
           )}
         </section>
       ) : null}
 
-      <p className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-        <IconeInfo tamanho={22} className="mt-0.5 shrink-0 text-accent" />
-        <span>{AVISO_LANCHE}</span>
-      </p>
       <Link
         href="/painel/lanche"
         className="inline-flex min-h-12 items-center gap-2 py-3 font-bold text-primary underline focus-visible:outline-2 focus-visible:outline-accent"
       >
-        <IconeVoltar tamanho={20} /> Voltar ao lanche da reunião
+        <IconeVoltar tamanho={20} /> Voltar ao lanche
       </Link>
     </main>
   );
