@@ -1,13 +1,16 @@
 /**
- * Tela de login (v2): sem menu inferior, sem card de valor; área de
- * background preparada para a imagem da Sagrada Família que Nelson
- * vai gerar — basta salvar como public/sagrada-familia.jpg. Sem o
- * arquivo, mostra placeholder elegante em gradiente verde/âmbar.
- * Erro sempre genérico, sem revelar se o e-mail existe.
+ * Tela de login (v2): sem menu inferior, sem card de valor.
+ * A imagem da Sagrada Família (src/assets/sagr.familia.png, a aquarela
+ * mais nítida das que Nelson subiu) funde-se ao background por máscara
+ * de desvanecimento nas bordas e degradês verde/âmbar/creme do design
+ * system; atrás, a pintura difusa (sagr.familia3.png) entra desfocada
+ * e translúcida como textura atmosférica. Erro sempre genérico, sem
+ * revelar se o e-mail existe.
  */
-import { existsSync } from "node:fs";
-import path from "node:path";
+import Image from "next/image";
 import Link from "next/link";
+import sagradaFamilia from "@/assets/sagr.familia.png";
+import texturaFamilia from "@/assets/sagr.familia3.png";
 import { redirect } from "next/navigation";
 import { destinoAposLogin } from "@/lib/auth";
 import { demoDevAtivo, sessaoAtual } from "@/lib/auth-server";
@@ -25,48 +28,53 @@ export default async function LoginPage({
   const sessao = await sessaoAtual();
   if (sessao) redirect(destinoAposLogin(sessao.perfil));
   const { erro, msg } = await searchParams;
-  const temImagem = existsSync(
-    path.join(process.cwd(), "public", "sagrada-familia.jpg"),
-  );
 
   return (
     <main>
       <section
         aria-label="Sagrada Família"
-        className="anim-fade-up relative overflow-hidden rounded-xl shadow-lg shadow-primary/20"
+        className="anim-fade-up relative -mx-6 -mt-10 overflow-hidden"
       >
+        {/* Textura atmosférica difusa, desfocada e translúcida */}
+        <Image
+          src={texturaFamilia}
+          alt=""
+          aria-hidden
+          priority
+          className="login-fusao-textura pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-[50%_30%] opacity-45 blur-md saturate-[0.85]"
+        />
+        {/* Brilho âmbar atrás da auréola */}
         <div
           aria-hidden
-          className="anim-zoom-lento absolute inset-0 bg-cover bg-center"
-          style={
-            temImagem
-              ? { backgroundImage: "url(/sagrada-familia.jpg)" }
-              : {
-                  backgroundImage:
-                    "radial-gradient(circle at 78% 22%, rgba(217,148,46,0.85), transparent 42%), radial-gradient(circle at 18% 85%, rgba(217,148,46,0.35), transparent 45%), linear-gradient(150deg, #0a3d30 0%, #125947 55%, #1d7a5f 100%)",
-                }
-          }
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(217,148,46,0.42),transparent_58%)]"
         />
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-gradient-to-t from-primary-dark/85 via-primary-dark/25 to-transparent"
-        />
-        <div className="relative px-6 pb-7 pt-24 text-white">
-          <p className="text-sm font-semibold uppercase tracking-wide text-white/85">
+        {/* Imagem principal nítida, bordas desvanecidas na máscara */}
+        <div className="anim-zoom-lento relative mx-auto w-[min(88%,370px)]">
+          <Image
+            src={sagradaFamilia}
+            alt="Sagrada Família: Maria com o menino Jesus no colo e José ao lado, em aquarela"
+            priority
+            className="login-fusao-imagem h-auto w-full"
+          />
+        </div>
+        {/* Véu quente + transição verde para o título */}
+        <div aria-hidden className="login-fusao-veu pointer-events-none absolute inset-0" />
+        <div className="relative -mt-28 px-6 pb-9 pt-2 text-center text-white [text-shadow:0_1px_12px_rgba(10,61,48,0.55)]">
+          <p className="text-sm font-semibold uppercase tracking-wide text-white/90">
             Grupo de casais
           </p>
           <h1 className="mt-1 text-[34px] font-bold leading-tight tracking-tight">
             Finanças Tenda 2
           </h1>
-          <p className="mt-1 max-w-[30ch] text-[15px] leading-snug text-white/90">
+          <p className="mx-auto mt-1 max-w-[30ch] text-[15px] leading-snug text-white/95">
             Queremos participar de todas as suas conquistas
           </p>
-          {!temImagem ? (
-            <p className="mt-3 text-xs text-white/70">
-              Imagem da Sagrada Família em breve neste espaço.
-            </p>
-          ) : null}
         </div>
+        {/* Fusão da base da seção com o fundo creme da página */}
+        <div
+          aria-hidden
+          className="login-fusao-base pointer-events-none absolute inset-x-0 bottom-0 h-10"
+        />
       </section>
 
       <form

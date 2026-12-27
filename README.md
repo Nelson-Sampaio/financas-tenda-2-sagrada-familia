@@ -218,9 +218,13 @@ pelo Nelson.
 
 Ficou para depois:
 
-- **Imagem final da Sagrada Família**: salvar o arquivo gerado como
-  `public/sagrada-familia.jpg`; sem ele, o login mostra um placeholder em
-  gradiente verde/âmbar.
+- **Imagem da Sagrada Família** (aplicada em 27/12/2026): as 4 imagens
+  do Nelson estão em `src/assets/`; o login usa a aquarela mais nítida
+  (`sagr.familia.png`) fundida ao background por máscara de
+  desvanecimento e degradês verde/âmbar/creme, com a pintura difusa
+  (`sagr.familia3.png`) desfocada como textura atrás. As outras duas
+  (`sagr.familia2.png`, `sagr.familia4.png`) ficam guardadas para usos
+  futuros.
 - **Spotify**: vincular fica para uma versão futura (registrado na tela
   de perfil, sem implementação).
 - **Push no celular** e aceitar valor de Pix diferente do definido:
