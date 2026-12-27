@@ -8,12 +8,16 @@ import { redirect } from "next/navigation";
 import {
   COOKIE_SESSAO,
   DURACAO_SESSAO_SEGUNDOS,
+  autenticar,
+  hashSenha,
   lerTokenSessao,
   podeAcessarRota,
   segredoSessao,
+  validarNovaSenha,
   type Sessao,
   type UsuarioAutenticavel,
 } from "./auth";
+import { MENSAGEM_ERRO_LOGIN } from "./regras";
 import { estadoDemo } from "./demo-server";
 
 export { COOKIE_SESSAO, segredoSessao };
@@ -98,7 +102,10 @@ export async function buscarUsuarioPorEmail(
   }
   if (demoDevAtivo()) {
     const fixo = USUARIOS_DEMO_DEV.find((u) => u.email === emailNormalizado);
-    if (fixo) return fixo;
+    if (fixo) {
+      const senhaTrocada = estadoDemo().senhasDemo[fixo.email];
+      return senhaTrocada ? { ...fixo, senhaHash: senhaTrocada } : fixo;
+    }
     // Casal cadastrado pelo admin na demonstração também entra.
     const casal = estadoDemo().casais.find(
       (c) => c.email === emailNormalizado && c.senhaHash,
@@ -114,4 +121,52 @@ export async function buscarUsuarioPorEmail(
     };
   }
   return null;
+}
+
+/* ---------------- Troca de senha (v2) ----------------
+ * Primeiro acesso com a senha gerada pelo admin ou troca pelo
+ * perfil: exige e-mail + senha atual. Erro genérico, sem revelar
+ * se o e-mail existe (regra 12). */
+
+export type ResultadoTrocaSenha =
+  | { ok: true; mensagem: string }
+  | { ok: false; erro: string };
+
+export async function trocarSenha(entrada: {
+  email: string;
+  senhaAtual: string;
+  novaSenha: string;
+  confirmacao: string;
+}): Promise<ResultadoTrocaSenha> {
+  const validacao = validarNovaSenha(entrada);
+  if (!validacao.ok) return validacao;
+  const resultado = await autenticar(
+    entrada.email,
+    entrada.senhaAtual,
+    buscarUsuarioPorEmail,
+  );
+  if (!resultado.ok) return { ok: false, erro: MENSAGEM_ERRO_LOGIN };
+  const email = resultado.usuario.email;
+  const novoHash = hashSenha(entrada.novaSenha);
+  if (process.env.DATABASE_URL) {
+    const { prismaV2 } = await import("./prisma");
+    await prismaV2().usuario.update({
+      where: { email },
+      data: { senhaHash: novoHash, primeiroAcesso: false },
+    });
+  } else if (demoDevAtivo()) {
+    const estado = estadoDemo();
+    const casal = estado.casais.find((c) => c.email === email);
+    if (casal && casal.senhaHash) casal.senhaHash = novoHash;
+    else estado.senhasDemo[email] = novoHash;
+  } else {
+    return {
+      ok: false,
+      erro: "A troca de senha ainda não está disponível. Fale com o administrador do grupo.",
+    };
+  }
+  return {
+    ok: true,
+    mensagem: "Senha trocada! Entre com a nova senha.",
+  };
 }

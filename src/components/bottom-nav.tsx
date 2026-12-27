@@ -23,6 +23,8 @@ const itemsAdmin = [
  */
 export function BottomNav() {
   const pathname = usePathname();
+  // Login e troca de senha não mostram menu inferior (v2).
+  if (pathname === "/" || pathname === "/trocar-senha") return null;
   const pixAtivo = pathname === "/painel/enviar-pix";
   const noAdmin = pathname.startsWith("/admin");
   const items = noAdmin ? itemsAdmin : itemsCasal;

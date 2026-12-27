@@ -31,11 +31,13 @@ export function backendComprovantes(
     : "pasta-local";
 }
 
-function pastaComprovantes(): string {
-  return (
-    process.env.COMPROVANTES_DIR ??
-    path.join(process.cwd(), ".data", "comprovantes")
-  );
+function pastaComprovantes(subpasta = "comprovantes"): string {
+  if (process.env.COMPROVANTES_DIR) {
+    return subpasta === "comprovantes"
+      ? process.env.COMPROVANTES_DIR
+      : path.join(path.dirname(process.env.COMPROVANTES_DIR), subpasta);
+  }
+  return path.join(process.cwd(), ".data", subpasta);
 }
 
 function exigirArmazenamentoPersistente(): void {
@@ -57,6 +59,7 @@ export async function salvarComprovante(
   bytes: Uint8Array,
   ref: string,
   mime: string,
+  subpasta = "comprovantes",
 ): Promise<void> {
   if (!referenciaComprovanteValida(ref)) {
     throw new Error("Referência de comprovante inválida.");
@@ -64,7 +67,7 @@ export async function salvarComprovante(
   exigirArmazenamentoPersistente();
   if (backendComprovantes() === "vercel-blob") {
     const { put } = await import("@vercel/blob");
-    await put(`comprovantes/${ref}`, Buffer.from(bytes), {
+    await put(`${subpasta}/${ref}`, Buffer.from(bytes), {
       access: "private",
       contentType: mime,
       addRandomSuffix: false,
@@ -72,17 +75,20 @@ export async function salvarComprovante(
     });
     return;
   }
-  const pasta = pastaComprovantes();
+  const pasta = pastaComprovantes(subpasta);
   await mkdir(/*turbopackIgnore: true*/ pasta, { recursive: true });
   await writeFile(/*turbopackIgnore: true*/ path.join(pasta, ref), bytes);
 }
 
-export async function lerComprovante(ref: string): Promise<Uint8Array | null> {
+export async function lerComprovante(
+  ref: string,
+  subpasta = "comprovantes",
+): Promise<Uint8Array | null> {
   if (!referenciaComprovanteValida(ref)) return null;
   if (backendComprovantes() === "vercel-blob") {
     try {
       const { get } = await import("@vercel/blob");
-      const resultado = await get(`comprovantes/${ref}`, {
+      const resultado = await get(`${subpasta}/${ref}`, {
         access: "private",
         useCache: false,
       });
@@ -98,7 +104,7 @@ export async function lerComprovante(ref: string): Promise<Uint8Array | null> {
   }
   try {
     const bytes = await readFile(
-      /*turbopackIgnore: true*/ path.join(pastaComprovantes(), ref),
+      /*turbopackIgnore: true*/ path.join(pastaComprovantes(subpasta), ref),
     );
     return new Uint8Array(bytes);
   } catch {
@@ -106,18 +112,29 @@ export async function lerComprovante(ref: string): Promise<Uint8Array | null> {
   }
 }
 
-export async function apagarComprovante(ref: string | null): Promise<void> {
+export async function apagarComprovante(
+  ref: string | null,
+  subpasta = "comprovantes",
+): Promise<void> {
   if (!ref || !referenciaComprovanteValida(ref)) return;
   if (backendComprovantes() === "vercel-blob") {
     try {
       const { del } = await import("@vercel/blob");
-      await del(`comprovantes/${ref}`);
+      await del(`${subpasta}/${ref}`);
     } catch {
       // Apagar o antigo é limpeza; falha aqui não desfaz o envio novo.
     }
     return;
   }
   await unlink(
-    /*turbopackIgnore: true*/ path.join(pastaComprovantes(), ref),
+    /*turbopackIgnore: true*/ path.join(pastaComprovantes(subpasta), ref),
   ).catch(() => undefined);
 }
+
+/* Fotos de perfil (v2): mesmo backend privado, pasta própria. */
+export const SUBPASTA_FOTOS = "fotos-perfil";
+export const salvarFotoPerfil = (bytes: Uint8Array, ref: string, mime: string) =>
+  salvarComprovante(bytes, ref, mime, SUBPASTA_FOTOS);
+export const lerFotoPerfil = (ref: string) => lerComprovante(ref, SUBPASTA_FOTOS);
+export const apagarFotoPerfil = (ref: string | null) =>
+  apagarComprovante(ref, SUBPASTA_FOTOS);
