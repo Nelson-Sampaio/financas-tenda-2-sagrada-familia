@@ -8,36 +8,17 @@ import {
 } from "@/app/painel/lanche/actions";
 import { LIMITE_TEXTO_LANCHE } from "@/lib/lanche";
 import {
-  IconeAlerta,
   IconeCesta,
-  IconeConfirmar,
   IconeExcluir,
 } from "./icones";
+import { useToastEstado } from "./toasts";
 
 const ESTADO_INICIAL: EstadoFormularioLanche = { ok: null, mensagem: null };
 
 function Mensagem({ estado }: { estado: EstadoFormularioLanche }) {
-  return (
-    <div aria-live="polite">
-      {estado.mensagem ? (
-        <p
-          role={estado.ok ? "status" : "alert"}
-          className={
-            estado.ok
-              ? "flex gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
-              : "flex gap-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
-          }
-        >
-          {estado.ok ? (
-            <IconeConfirmar tamanho={20} className="mt-0.5 shrink-0" />
-          ) : (
-            <IconeAlerta tamanho={20} className="mt-0.5 shrink-0" />
-          )}
-          <span>{estado.mensagem}</span>
-        </p>
-      ) : null}
-    </div>
-  );
+  // Retorno da ação como toast momentâneo, sem banner na tela.
+  useToastEstado(estado);
+  return null;
 }
 
 export function LancheForm({ anotacaoAtual }: { anotacaoAtual: string | null }) {

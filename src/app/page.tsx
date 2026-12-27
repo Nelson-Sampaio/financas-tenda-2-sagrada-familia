@@ -5,7 +5,7 @@
  * desfocada preenche a viewport (sem corte lateral em telas largas) e a
  * imagem nítida funde-se a ela por máscara nas bordas. O véu verde/âmbar
  * do design system escurece a parte inferior e o formulário fica sobre
- * vidro creme translúcido, parte do mesmo fundo. Erro sempre genérico,
+ * vidro líquido translúcido (liquid glass), parte do mesmo fundo. Erro sempre genérico,
  * sem revelar se o e-mail existe.
  */
 import Image from "next/image";
@@ -18,7 +18,6 @@ import { loginAction } from "./actions";
 import {
   IconeAlerta,
   IconeCadeado,
-  IconeConfirmar,
   IconeEmail,
   IconeSenha,
 } from "@/components/icones";
@@ -34,7 +33,7 @@ export default async function LoginPage({
 }) {
   const sessao = await sessaoAtual();
   if (sessao) redirect(destinoAposLogin(sessao.perfil));
-  const { erro, msg } = await searchParams;
+  const { erro } = await searchParams;
 
   return (
     <main className="relative -mx-6 -mb-28 -mt-10 flex min-h-dvh flex-col px-6 pb-10 md:-mx-8 md:-mb-12 md:-mt-12 lg:-mx-10">
@@ -78,7 +77,7 @@ export default async function LoginPage({
 
       <form
         action={loginAction}
-        className="anim-fade-up-1 relative mx-auto mt-6 w-full max-w-md space-y-5 rounded-3xl border border-white/40 bg-[#faf7f0]/90 p-6 shadow-[0_24px_48px_rgba(10,61,48,0.35)] backdrop-blur-xl"
+        className="login-liquid-glass anim-fade-up-1 relative mx-auto mt-6 w-full max-w-md space-y-5 rounded-3xl p-6"
         aria-label="Entrar"
       >
         <div>
@@ -124,16 +123,6 @@ export default async function LoginPage({
         >
           <IconeSenha tamanho={22} /> Entrar
         </button>
-
-        {msg === "senha-trocada" ? (
-          <p
-            role="status"
-            className="flex items-center justify-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-center text-sm font-semibold text-emerald-900"
-          >
-            <IconeConfirmar tamanho={20} /> Senha trocada! Entre com a nova
-            senha.
-          </p>
-        ) : null}
 
         {erro ? (
           <p

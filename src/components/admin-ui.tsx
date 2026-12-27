@@ -11,7 +11,6 @@ import { formatarData, nomeMes, nomeMesCapitalizado } from "@/lib/painel";
 import { formatarReais } from "@/lib/regras";
 import { StatusBadge } from "./painel-ui";
 import {
-  IconeAlerta,
   IconeArquivo,
   IconeCalendario,
   IconeCasais,
@@ -23,35 +22,12 @@ import {
   IconeTendencia,
 } from "./icones";
 
-export function FeedbackAdmin({
-  msg,
-  erro,
-}: {
-  msg?: string;
-  erro?: string;
-}) {
-  if (msg) {
-    return (
-      <p
-        role="status"
-        className="flex gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
-      >
-        <IconeConfirmar tamanho={20} className="mt-0.5 shrink-0" />
-        <span>{msg}</span>
-      </p>
-    );
-  }
-  if (erro) {
-    return (
-      <p
-        role="alert"
-        className="flex gap-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
-      >
-        <IconeAlerta tamanho={20} className="mt-0.5 shrink-0" />
-        <span>{erro}</span>
-      </p>
-    );
-  }
+/**
+ * O retorno das ações do admin (?msg=/?erro=) aparece como toast
+ * momentâneo (ver components/toasts.tsx), sem banner fixo na tela.
+ */
+export function FeedbackAdmin(props: { msg?: string; erro?: string }) {
+  void props;
   return null;
 }
 

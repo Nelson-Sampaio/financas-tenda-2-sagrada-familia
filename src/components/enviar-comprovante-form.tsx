@@ -10,7 +10,6 @@ import { reaisParaCentavos } from "@/lib/admin";
 import { compararValorPix, mensagemValorPix } from "@/lib/comprovante";
 import { formatarReais } from "@/lib/regras";
 import {
-  IconeAlerta,
   IconeArquivo,
   IconeConfirmar,
   IconeHistorico,
@@ -19,6 +18,7 @@ import {
   IconeUpload,
   IconeVoltar,
 } from "./icones";
+import { useToastEstado } from "./toasts";
 
 const ESTADO_INICIAL: EstadoFormularioEnvio = { ok: null, mensagem: null };
 
@@ -43,6 +43,7 @@ export function EnviarComprovanteForm({
   const [nomeArquivo, setNomeArquivo] = useState<string | null>(null);
   const [valorTexto, setValorTexto] = useState("");
   const [revisando, setRevisando] = useState(false);
+  useToastEstado(estado);
 
   const valorDigitado = reaisParaCentavos(valorTexto);
   const comparacao = compararValorPix(valorDigitado, valorDefinidoCentavos);
@@ -209,17 +210,6 @@ export function EnviarComprovanteForm({
         </section>
       ) : null}
 
-      <div aria-live="polite">
-        {estado.mensagem && !estado.ok ? (
-          <p
-            role="alert"
-            className="flex gap-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
-          >
-            <IconeAlerta tamanho={20} className="mt-0.5 shrink-0" />
-            <span>{estado.mensagem}</span>
-          </p>
-        ) : null}
-      </div>
     </form>
   );
 }

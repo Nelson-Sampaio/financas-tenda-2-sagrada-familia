@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ComponentType } from "react";
+import { useLayoutEffect, useRef, useState, type ComponentType } from "react";
 import {
   IconeCasais,
   IconeCesta,
@@ -47,32 +47,82 @@ const itemsAdmin: ItemNav[] = [
  */
 export function BottomNav({ perfil }: { perfil: "ADMIN" | "CASAL" | null }) {
   const pathname = usePathname();
-  // Login e troca de senha não mostram menu inferior (v2).
-  if (pathname === "/" || pathname === "/trocar-senha") return null;
   const ehAdmin = perfil === "ADMIN";
   const centroHref = ehAdmin ? "/admin/lanche" : "/painel/enviar-pix";
   const centroAtivo = ehAdmin
     ? pathname === "/admin/lanche"
     : pathname === "/painel/enviar-pix";
   const items = ehAdmin ? itemsAdmin : itemsCasal;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef(new Map<string, HTMLAnchorElement>());
+  const [indicador, setIndicador] = useState<{
+    x: number; y: number; largura: number; altura: number; visivel: boolean;
+  } | null>(null);
+
   const estaAtivo = (item: ItemNav) =>
     pathname === item.href ||
     (item.href !== "/admin" &&
       item.href !== "/painel" &&
       pathname.startsWith(`${item.href}/`));
 
+  const hrefAtivo = items.find((item) => estaAtivo(item))?.href ?? null;
+
+  // Morph label: o indicador desliza/morfa até o item ativo (FLIP por
+  // medição), em vez de trocar de lugar de uma vez. Sem animação com
+  // prefers-reduced-motion (globals.css).
+  useLayoutEffect(() => {
+    function medir() {
+      const container = containerRef.current;
+      const ativo = hrefAtivo ? itemRefs.current.get(hrefAtivo) : undefined;
+      if (!container || !ativo) {
+        setIndicador((atual) => (atual ? { ...atual, visivel: false } : atual));
+        return;
+      }
+      const c = container.getBoundingClientRect();
+      const a = ativo.getBoundingClientRect();
+      setIndicador({
+        x: a.left - c.left,
+        y: a.top - c.top,
+        largura: a.width,
+        altura: a.height,
+        visivel: true,
+      });
+    }
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
+  }, [hrefAtivo, pathname]);
+
+  // Login e troca de senha não mostram menu inferior (v2).
+  if (pathname === "/" || pathname === "/trocar-senha") return null;
+
   return (
     <nav
       aria-label="Navegação principal"
       className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface/95 backdrop-blur md:inset-x-auto md:left-0 md:top-0 md:h-dvh md:w-60 md:border-r md:border-t-0"
     >
-      <div className="relative mx-auto grid max-w-md grid-cols-5 items-end px-2 pb-[env(safe-area-inset-bottom)] md:flex md:h-full md:max-w-none md:flex-col md:items-stretch md:justify-center md:gap-2 md:p-4">
+      <div ref={containerRef} className="relative mx-auto grid max-w-md grid-cols-5 items-end px-2 pb-[env(safe-area-inset-bottom)] md:flex md:h-full md:max-w-none md:flex-col md:items-stretch md:justify-center md:gap-2 md:p-4">
+        {indicador ? (
+          <span
+            aria-hidden
+            className="nav-indicador pointer-events-none absolute left-0 top-0 rounded-xl bg-primary/10"
+            style={{
+              width: indicador.largura,
+              height: indicador.altura,
+              transform: `translate(${indicador.x}px, ${indicador.y}px)`,
+              opacity: indicador.visivel ? 1 : 0,
+            }}
+          />
+        ) : null}
         {items.slice(0, 2).map((item, i) => (
           <NavItem
             key={item.label}
             {...item}
             ativo={estaAtivo(item)}
             ordem={i + 1}
+            registrarRef={(el) => {
+              if (el) itemRefs.current.set(item.href, el);
+            }}
           />
         ))}
 
@@ -103,6 +153,9 @@ export function BottomNav({ perfil }: { perfil: "ADMIN" | "CASAL" | null }) {
             {...item}
             ativo={estaAtivo(item)}
             ordem={i + 4}
+            registrarRef={(el) => {
+              if (el) itemRefs.current.set(item.href, el);
+            }}
           />
         ))}
       </div>
@@ -116,26 +169,41 @@ function NavItem({
   href,
   ativo,
   ordem,
-}: ItemNav & { ativo: boolean; ordem: number }) {
+  registrarRef,
+}: ItemNav & {
+  ativo: boolean;
+  ordem: number;
+  registrarRef: (el: HTMLAnchorElement | null) => void;
+}) {
   return (
     <Link
+      ref={registrarRef}
       href={href}
       aria-current={ativo ? "page" : undefined}
       style={{ order: ordem }}
-      className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 py-2 transition focus-visible:outline-2 focus-visible:outline-accent md:flex-row md:justify-start md:gap-3 md:rounded-xl md:px-4 ${
-        ativo
-          ? "font-bold text-primary md:bg-primary/10"
-          : "text-muted hover:text-primary md:hover:bg-primary/5"
+      className={`nav-item relative flex min-h-12 flex-col items-center justify-center gap-0.5 py-2 focus-visible:outline-2 focus-visible:outline-accent md:flex-row md:justify-start md:gap-3 md:rounded-xl md:px-4 ${
+        ativo ? "text-primary" : "text-muted hover:text-primary"
       }`}
     >
+      <span
+        aria-hidden
+        className={`nav-item-icone ${ativo ? "nav-item-icone-ativo" : ""}`}
+      >
+        <Icone tamanho={24} />
+      </span>
+      <span
+        className={`nav-item-rotulo text-[11px] md:text-base ${
+          ativo ? "nav-item-rotulo-ativo" : "font-medium"
+        }`}
+      >
+        {label}
+      </span>
       {ativo ? (
         <span
           aria-hidden
-          className="absolute top-0 h-1 w-8 rounded-full bg-accent md:left-0 md:top-auto md:h-8 md:w-1"
+          className="absolute top-0 h-1 w-8 rounded-full bg-accent md:left-0 md:top-1/2 md:h-8 md:w-1 md:-translate-y-1/2"
         />
       ) : null}
-      <Icone tamanho={24} />
-      <span className="text-[11px] font-medium md:text-base">{label}</span>
     </Link>
   );
 }

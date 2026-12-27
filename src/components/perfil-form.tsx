@@ -7,11 +7,10 @@ import {
 } from "@/app/painel/perfil/actions";
 import type { PerfilCasal } from "@/lib/perfil";
 import {
-  IconeAlerta,
-  IconeConfirmar,
   IconeFoto,
   IconePerfil,
 } from "./icones";
+import { useToastEstado } from "./toasts";
 
 const ESTADO_INICIAL: EstadoFormularioPerfil = { ok: null, mensagem: null };
 const CAMPO =
@@ -72,6 +71,7 @@ export function PerfilForm({ perfil }: { perfil: PerfilCasal }) {
     salvarPerfilAction,
     ESTADO_INICIAL,
   );
+  useToastEstado(estado);
   return (
     <form action={acao} className="grid gap-6 md:grid-cols-2" aria-label="Personalizar perfil">
       <div>
@@ -112,25 +112,6 @@ export function PerfilForm({ perfil }: { perfil: PerfilCasal }) {
         refAtual={perfil.fotoConjugeRef}
         nomeRemover="removerFotoConjuge"
       />
-      <div aria-live="polite" className="md:col-span-2">
-        {estado.mensagem ? (
-          <p
-            role={estado.ok ? "status" : "alert"}
-            className={
-              estado.ok
-                ? "flex gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
-                : "flex gap-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
-            }
-          >
-            {estado.ok ? (
-              <IconeConfirmar tamanho={20} className="mt-0.5 shrink-0" />
-            ) : (
-              <IconeAlerta tamanho={20} className="mt-0.5 shrink-0" />
-            )}
-            <span>{estado.mensagem}</span>
-          </p>
-        ) : null}
-      </div>
       <button
         type="submit"
         disabled={salvando}

@@ -63,6 +63,7 @@ import {
   UsersIcon,
   WarningIcon,
   XCircleIcon,
+  XIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import type { Icon } from "@phosphor-icons/react/dist/lib/types";
 import type { StatusPagamento } from "@/lib/regras";
@@ -133,6 +134,7 @@ export const IconeCheck = duotone(CheckIcon);
 export const IconeSelo = duotone(SealCheckIcon);
 export const IconeConfiguracoes = duotone(GearIcon);
 export const IconeCopiar = duotone(CopyIcon);
+export const IconeFechar = duotone(XIcon);
 
 /** Status de pagamento: forma + cor, sem depender só da cor. */
 const ICONE_STATUS: Record<StatusPagamento, ReturnType<typeof duotone>> = {

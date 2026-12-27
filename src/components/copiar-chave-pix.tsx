@@ -2,17 +2,21 @@
 
 import { useState } from "react";
 import { IconeCheck, IconeCopiar } from "./icones";
+import { useToast } from "./toasts";
 
 /** Botão de copiar a chave Pix, com confirmação curta. */
 export function CopiarChavePix({ chave }: { chave: string }) {
   const [copiado, setCopiado] = useState(false);
+  const mostrarToast = useToast();
   async function copiar() {
     try {
       await navigator.clipboard.writeText(chave);
       setCopiado(true);
+      mostrarToast("sucesso", "Chave Pix copiada.");
       setTimeout(() => setCopiado(false), 2000);
     } catch {
       setCopiado(false);
+      mostrarToast("erro", "Não foi possível copiar. Copie a chave manualmente.");
     }
   }
   return (

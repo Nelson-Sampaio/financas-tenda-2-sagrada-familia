@@ -91,3 +91,87 @@ body {
     animation: none;
   }
 }
+
+/*
+  Menu "morph label": o indicador do item ativo desliza e morfa entre
+  os itens (posição/tamanho medidos no componente); rótulo e ícone do
+  ativo ganham peso/escala com transição suave.
+*/
+.nav-indicador {
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
+}
+.nav-item { transition: color 0.3s ease; }
+.nav-item-icone {
+  display: inline-flex;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-item-icone-ativo { transform: translateY(-2px) scale(1.12); }
+@media (min-width: 768px) {
+  .nav-item-icone-ativo { transform: translateX(2px) scale(1.1); }
+}
+.nav-item-rotulo {
+  transition:
+    opacity 0.3s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    letter-spacing 0.35s ease;
+  opacity: 0.85;
+}
+.nav-item-rotulo-ativo {
+  font-weight: 700;
+  opacity: 1;
+  transform: scale(1.06);
+  letter-spacing: 0.01em;
+}
+
+/* Skeleton de carregamento: pulse suave sobre os blocos. */
+@keyframes tenda-skeleton {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.skeleton { animation: tenda-skeleton 1.4s ease-in-out infinite; }
+
+/* Toast: entra deslizando de baixo, sem prender a tela. */
+@keyframes tenda-toast {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.anim-toast { animation: tenda-toast 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/*
+  Login "liquid glass": formulário translúcido com blur + saturação,
+  borda luminosa fina, reflexo no topo e sombra suave. A translucidez
+  é moderada (creme a ~62%) para labels/campos manterem contraste
+  sobre a parte clara e sobre o véu verde do fundo.
+*/
+.login-liquid-glass {
+  position: relative;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(250, 247, 240, 0.42) 42%, rgba(250, 247, 240, 0.62));
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(18, 89, 71, 0.12),
+    0 24px 48px rgba(10, 61, 48, 0.38);
+}
+.login-liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.5), transparent 38%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-indicador, .nav-item, .nav-item-icone, .nav-item-rotulo {
+    transition: none;
+  }
+  .nav-item-icone-ativo, .nav-item-rotulo-ativo { transform: none; }
+  .skeleton, .anim-toast { animation: none; }
+}
