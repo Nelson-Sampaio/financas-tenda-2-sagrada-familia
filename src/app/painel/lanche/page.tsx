@@ -1,14 +1,26 @@
+import Link from "next/link";
 import { AvisoDemonstracao } from "@/components/painel-ui";
-import { LancheForm } from "@/components/lanche-form";
+import { PublicarCestaForm } from "@/components/cesta-lanche-forms";
 import { exigirSessao } from "@/lib/auth-server";
-import { AVISO_LANCHE, CATEGORIAS_LANCHE } from "@/lib/lanche";
-import { carregarVisaoLanche } from "@/lib/lanche-server";
+import {
+  AVISO_LANCHE,
+  CATEGORIAS_LANCHE,
+  agruparItensPorCategoria,
+  slugDaCategoria,
+} from "@/lib/lanche";
+import { carregarCestasDoMes } from "@/lib/lanche-server";
 import { nomeMesCapitalizado } from "@/lib/painel";
 
-/** Lanche da reunião (Bloco 7), referência v2 tela 16. Livre e por fora. */
+/**
+ * Lanche da reunião (v2): categorias clicáveis, cesta aguardando
+ * finalização, publicação com notificação e cestas do grupo.
+ * Livre e por fora: nunca entra no saldo.
+ */
 export default async function LanchePage() {
   const sessao = await exigirSessao("/painel/lanche");
-  const visao = await carregarVisaoLanche(sessao);
+  const { demonstracao, cestas, minhaCesta } = await carregarCestasDoMes(sessao);
+  const publicadas = cestas.filter((c) => c.status === "PUBLICADA");
+  const agora = new Date();
 
   return (
     <main className="space-y-6">
@@ -21,7 +33,7 @@ export default async function LanchePage() {
         </p>
       </header>
 
-      {visao.demonstracao ? <AvisoDemonstracao /> : null}
+      {demonstracao ? <AvisoDemonstracao /> : null}
 
       <section
         aria-label="Compartilhar também é cuidar"
@@ -42,34 +54,95 @@ export default async function LanchePage() {
         </div>
       </section>
 
-      <section aria-labelledby="ideias-lanche">
-        <h2 id="ideias-lanche" className="text-xl font-bold">
-          Ideias para inspirar
+      <section aria-labelledby="categorias-lanche">
+        <h2 id="categorias-lanche" className="text-xl font-bold">
+          Monte sua cesta por categoria
         </h2>
+        <p className="mt-1 text-sm text-muted">
+          Toque numa categoria para adicionar itens.
+        </p>
         <ul className="mt-3 grid grid-cols-3 gap-3">
-          {CATEGORIAS_LANCHE.map((categoria) => (
-            <li
-              key={categoria.rotulo}
-              className="flex flex-col items-center gap-2 rounded-xl border border-line bg-surface px-2 py-4"
-            >
-              <span
-                aria-hidden
-                className={`flex h-14 w-14 items-center justify-center rounded-full text-3xl ${categoria.fundo}`}
-              >
-                {categoria.icone}
-              </span>
-              <span className="text-sm font-bold">{categoria.rotulo}</span>
-            </li>
-          ))}
+          {CATEGORIAS_LANCHE.map((categoria) => {
+            const naCesta =
+              minhaCesta?.itens.filter((i) => i.categoria === categoria.rotulo)
+                .length ?? 0;
+            return (
+              <li key={categoria.rotulo}>
+                <Link
+                  href={`/painel/lanche/categoria/${slugDaCategoria(categoria.rotulo)}`}
+                  className="flex min-h-12 flex-col items-center gap-2 rounded-xl border border-line bg-surface px-2 py-4 transition hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <span
+                    aria-hidden
+                    className={`flex h-14 w-14 items-center justify-center rounded-full text-3xl ${categoria.fundo}`}
+                  >
+                    {categoria.icone}
+                  </span>
+                  <span className="text-sm font-bold">{categoria.rotulo}</span>
+                  {naCesta > 0 ? (
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+                      {naCesta} na cesta
+                    </span>
+                  ) : null}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
       {sessao.casalId ? (
-        <LancheForm anotacaoAtual={visao.minhaAnotacao} />
+        <section
+          aria-labelledby="minha-cesta"
+          className="rounded-xl border border-line bg-surface p-5"
+        >
+          <h2 id="minha-cesta" className="text-xl font-bold">
+            Minha cesta
+          </h2>
+          {minhaCesta && minhaCesta.itens.length > 0 ? (
+            <>
+              <p className="mt-1 text-sm text-muted">
+                {minhaCesta.status === "PUBLICADA"
+                  ? "Publicada para o grupo. Só o seu casal edita esta lista."
+                  : "Aguardando finalização: abra outra categoria ou publique quando terminar."}
+              </p>
+              <div className="mt-3 space-y-3">
+                {agruparItensPorCategoria(minhaCesta.itens).map((grupo) => (
+                  <div key={grupo.categoria}>
+                    <p className="text-sm font-bold">
+                      <span aria-hidden>{grupo.icone}</span> {grupo.categoria}
+                    </p>
+                    <ul className="mt-1 list-inside list-disc text-sm text-muted">
+                      {grupo.itens.map((item) => (
+                        <li key={item.id}>{item.texto}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+              <Link
+                href={`/painel/lanche/cesta/${minhaCesta.id}`}
+                className="mt-4 flex min-h-12 items-center justify-center rounded-lg border border-line bg-surface px-4 font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                Ver e editar minha cesta
+              </Link>
+              {minhaCesta.status !== "PUBLICADA" ? (
+                <div className="mt-3">
+                  <PublicarCestaForm />
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <p className="mt-1 text-sm text-muted">
+              Sua cesta está vazia. Toque numa categoria acima e adicione o
+              que seu casal vai levar.
+            </p>
+          )}
+        </section>
       ) : (
         <p className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">
-          Você está como administrador e pode ver a lista abaixo. Quem anota
-          o lanche é cada casal, no acesso dele.
+          Você está como administrador e pode ver as cestas abaixo. Quem
+          monta a cesta é cada casal, no acesso dele.
         </p>
       )}
 
@@ -83,47 +156,44 @@ export default async function LanchePage() {
         <span>{AVISO_LANCHE}</span>
       </p>
 
-      <section aria-labelledby="lista-lanche">
-        <h2 id="lista-lanche" className="text-xl font-bold">
-          O que os casais anotaram
+      <section aria-labelledby="cestas-grupo">
+        <h2 id="cestas-grupo" className="text-xl font-bold">
+          Cestas publicadas
         </h2>
         <p className="mt-1 text-sm text-muted">
-          {nomeMesCapitalizado(visao.mes)} de {visao.ano} · para combinar por
-          fora e evitar repetição
+          {nomeMesCapitalizado(agora.getMonth() + 1)} de {agora.getFullYear()}{" "}
+          · para ver as opções e avisar sobre alergias
         </p>
-        {visao.anotacoes.length > 0 ? (
+        {publicadas.length > 0 ? (
           <ul className="mt-3 space-y-3">
-            {visao.anotacoes.map((anotacao) => (
-              <li
-                key={anotacao.id}
-                className="flex items-center gap-4 rounded-xl border border-line bg-surface p-4"
-              >
-                <span
-                  aria-hidden
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xl"
+            {publicadas.map((cesta) => (
+              <li key={cesta.id}>
+                <Link
+                  href={`/painel/lanche/cesta/${cesta.id}`}
+                  className="flex min-h-12 items-center gap-4 rounded-xl border border-line bg-surface p-4 focus-visible:outline-2 focus-visible:outline-accent"
                 >
-                  🧺
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-bold">{anotacao.texto}</p>
-                  <p className="text-sm text-muted">
-                    {anotacao.ehMinha
-                      ? "Nosso casal"
-                      : anotacao.casalNome}
-                  </p>
-                </div>
-                {anotacao.ehMinha ? (
-                  <span className="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-bold tracking-wide text-emerald-800">
-                    NOSSO
+                  <span
+                    aria-hidden
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xl"
+                  >
+                    🧺
                   </span>
-                ) : null}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-bold">
+                      {cesta.ehMinha ? "Nosso casal" : cesta.casalNome}
+                    </span>
+                    <span className="block truncate text-sm text-muted">
+                      {cesta.itens.map((i) => i.texto).join(" · ")}
+                    </span>
+                  </span>
+                  <span aria-hidden className="font-bold text-primary">›</span>
+                </Link>
               </li>
             ))}
           </ul>
         ) : (
           <p className="mt-3 rounded-xl border border-line bg-surface p-4 text-sm text-muted">
-            Ninguém anotou ainda. Seja o primeiro casal a compartilhar uma
-            ideia.
+            Nenhuma cesta publicada ainda neste mês.
           </p>
         )}
       </section>
