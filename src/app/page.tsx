@@ -1,7 +1,7 @@
 /**
  * Tela de login (v2): sem menu inferior, sem card de valor.
- * A imagem da Sagrada Família (src/assets/sagr.familia.png, a aquarela
- * mais nítida das que Nelson subiu) funde-se ao background por máscara
+ * A imagem principal da Sagrada Família (src/assets/sagr.familia4.png,
+ * escolha visual de Nelson) funde-se ao background por máscara
  * de desvanecimento nas bordas e degradês verde/âmbar/creme do design
  * system; atrás, a pintura difusa (sagr.familia3.png) entra desfocada
  * e translúcida como textura atmosférica. Erro sempre genérico, sem
@@ -9,7 +9,7 @@
  */
 import Image from "next/image";
 import Link from "next/link";
-import sagradaFamilia from "@/assets/sagr.familia.png";
+import sagradaFamilia2 from "@/assets/sagr.familia4.png";
 import texturaFamilia from "@/assets/sagr.familia3.png";
 import { redirect } from "next/navigation";
 import { destinoAposLogin } from "@/lib/auth";
@@ -58,7 +58,7 @@ export default async function LoginPage({
         {/* Imagem principal nítida, bordas desvanecidas na máscara */}
         <div className="anim-zoom-lento relative mx-auto w-[min(88%,370px)]">
           <Image
-            src={sagradaFamilia}
+            src={sagradaFamilia2}
             alt="Sagrada Família: Maria com o menino Jesus no colo e José ao lado, em aquarela"
             priority
             className="login-fusao-imagem h-auto w-full"
@@ -67,10 +67,7 @@ export default async function LoginPage({
         {/* Véu quente + transição verde para o título */}
         <div aria-hidden className="login-fusao-veu pointer-events-none absolute inset-0" />
         <div className="relative -mt-28 px-6 pb-9 pt-2 text-center text-white [text-shadow:0_1px_12px_rgba(10,61,48,0.55)]">
-          <p className="text-sm font-semibold uppercase tracking-wide text-white/90">
-            Grupo de casais
-          </p>
-          <h1 className="mt-1 text-[34px] font-bold leading-tight tracking-tight">
+          <h1 className="text-[34px] font-bold leading-tight tracking-tight">
             Finanças Tenda 2
           </h1>
           <p className="mx-auto mt-1 max-w-[30ch] text-[15px] leading-snug text-white/95">
