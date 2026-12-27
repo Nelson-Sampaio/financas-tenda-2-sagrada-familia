@@ -53,35 +53,28 @@ body {
 .anim-fade-up-2 { animation: tenda-fade-up 0.6s ease-out 0.16s both; }
 .anim-zoom-lento { animation: tenda-zoom-lento 18s ease-in-out infinite alternate; }
 /*
-  Fusão da imagem da Sagrada Família com o background (login).
-  A imagem principal (aquarela nítida, fundo branco recortado) desvanece
-  nas bordas por máscara radial + linear combinadas, sem retângulo visível;
-  a textura difusa atrás vai desfocada e translúcida. Os degradês com as
-  cores do design system (verde/âmbar/creme) fazem a transição para o
-  fundo da página e garantem contraste do título.
+  Background único do login: a Sagrada Família ocupa a página inteira.
+  Atrás, a mesma imagem ampliada e desfocada preenche a viewport sem
+  corte lateral; a imagem nítida desvanece nas bordas por máscara radial
+  + linear combinadas, fundindo-se ao fundo. O véu com as cores do
+  design system (âmbar no topo, verde escuro embaixo) garante contraste
+  do título e do formulário em vidro creme.
 */
-.login-fusao-textura {
-  -webkit-mask-image: radial-gradient(ellipse 90% 82% at 50% 38%, black 30%, transparent 78%);
-  mask-image: radial-gradient(ellipse 90% 82% at 50% 38%, black 30%, transparent 78%);
-}
-.login-fusao-imagem {
+.login-fundo-imagem {
   -webkit-mask-image:
-    radial-gradient(ellipse 72% 68% at 50% 42%, black 52%, transparent 82%),
-    linear-gradient(to bottom, black 62%, transparent 96%);
+    radial-gradient(ellipse 80% 74% at 50% 40%, black 54%, transparent 84%),
+    linear-gradient(to bottom, black 58%, transparent 94%);
   -webkit-mask-composite: source-in;
   mask-image:
-    radial-gradient(ellipse 72% 68% at 50% 42%, black 52%, transparent 82%),
-    linear-gradient(to bottom, black 62%, transparent 96%);
+    radial-gradient(ellipse 80% 74% at 50% 40%, black 54%, transparent 84%),
+    linear-gradient(to bottom, black 58%, transparent 94%);
   mask-composite: intersect;
-  filter: contrast(1.06) saturate(1.08) drop-shadow(0 18px 28px rgba(10, 61, 48, 0.28));
+  filter: contrast(1.05) saturate(1.08);
 }
-.login-fusao-veu {
+.login-fundo-veu {
   background:
-    radial-gradient(circle at 50% 18%, rgba(217, 148, 46, 0.38), transparent 55%),
-    linear-gradient(to bottom, rgba(250, 247, 240, 0) 0%, rgba(250, 247, 240, 0) 46%, rgba(18, 89, 71, 0.55) 74%, rgba(10, 61, 48, 0.92) 100%);
-}
-.login-fusao-base {
-  background: linear-gradient(to bottom, rgba(10, 61, 48, 0) 0%, var(--bg) 100%);
+    radial-gradient(circle at 50% 16%, rgba(217, 148, 46, 0.34), transparent 52%),
+    linear-gradient(to bottom, rgba(10, 61, 48, 0.08) 0%, rgba(10, 61, 48, 0) 34%, rgba(18, 89, 71, 0.52) 62%, rgba(10, 61, 48, 0.94) 100%);
 }
 @media (prefers-reduced-motion: reduce) {
   .anim-fade-up, .anim-fade-up-1, .anim-fade-up-2, .anim-zoom-lento {

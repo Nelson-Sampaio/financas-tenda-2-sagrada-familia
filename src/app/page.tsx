@@ -1,16 +1,16 @@
 /**
- * Tela de login (v2): sem menu inferior, sem card de valor.
- * A imagem principal da Sagrada Família (src/assets/sagr.familia4.png,
- * escolha visual de Nelson) funde-se ao background por máscara
- * de desvanecimento nas bordas e degradês verde/âmbar/creme do design
- * system; atrás, a pintura difusa (sagr.familia3.png) entra desfocada
- * e translúcida como textura atmosférica. Erro sempre genérico, sem
- * revelar se o e-mail existe.
+ * Tela de login: sem menu inferior, contexto único.
+ * A Sagrada Família (src/assets/sagr.familia4.png, escolha visual de
+ * Nelson) é o background da página inteira: a mesma imagem ampliada e
+ * desfocada preenche a viewport (sem corte lateral em telas largas) e a
+ * imagem nítida funde-se a ela por máscara nas bordas. O véu verde/âmbar
+ * do design system escurece a parte inferior e o formulário fica sobre
+ * vidro creme translúcido, parte do mesmo fundo. Erro sempre genérico,
+ * sem revelar se o e-mail existe.
  */
 import Image from "next/image";
 import Link from "next/link";
 import sagradaFamilia2 from "@/assets/sagr.familia4.png";
-import texturaFamilia from "@/assets/sagr.familia3.png";
 import { redirect } from "next/navigation";
 import { destinoAposLogin } from "@/lib/auth";
 import { demoDevAtivo, sessaoAtual } from "@/lib/auth-server";
@@ -25,7 +25,7 @@ import {
 import { MENSAGEM_ERRO_LOGIN } from "@/lib/regras";
 
 const CAMPO =
-  "mt-2 min-h-14 w-full rounded-lg border border-line bg-surface px-4 text-base text-ink placeholder:text-muted/70 focus:border-primary focus:outline-2 focus:outline-primary/40";
+  "mt-2 min-h-14 w-full rounded-lg border border-line bg-white/95 px-4 text-base text-ink placeholder:text-muted/70 focus:border-primary focus:outline-2 focus:outline-primary/40";
 
 export default async function LoginPage({
   searchParams,
@@ -37,59 +37,54 @@ export default async function LoginPage({
   const { erro, msg } = await searchParams;
 
   return (
-    <main>
-      <section
-        aria-label="Sagrada Família"
-        className="anim-fade-up relative -mx-6 -mt-10 overflow-hidden"
-      >
-        {/* Textura atmosférica difusa, desfocada e translúcida */}
+    <main className="relative -mx-6 -mb-28 -mt-10 flex min-h-dvh flex-col px-6 pb-10">
+      {/* Background único da página inteira, atrás de tudo */}
+      <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden">
+        {/* A própria imagem, ampliada e desfocada, preenche as laterais */}
         <Image
-          src={texturaFamilia}
+          src={sagradaFamilia2}
           alt=""
-          aria-hidden
           priority
-          className="login-fusao-textura pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-[50%_30%] opacity-45 blur-md saturate-[0.85]"
+          className="absolute inset-0 h-full w-full scale-125 object-cover object-[50%_18%] opacity-90 blur-2xl saturate-[1.05]"
         />
-        {/* Brilho âmbar atrás da auréola */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(217,148,46,0.42),transparent_58%)]"
-        />
-        {/* Imagem principal nítida, bordas desvanecidas na máscara */}
-        <div className="anim-zoom-lento relative mx-auto w-[min(88%,370px)]">
+        {/* Imagem nítida fundida ao fundo, rostos preservados no topo */}
+        <div className="anim-zoom-lento absolute inset-x-0 top-0 mx-auto h-[72dvh] w-[min(100%,560px)]">
           <Image
             src={sagradaFamilia2}
-            alt="Sagrada Família: Maria com o menino Jesus no colo e José ao lado, em aquarela"
+            alt=""
             priority
-            className="login-fusao-imagem h-auto w-full"
+            className="login-fundo-imagem h-full w-full object-cover object-[50%_12%]"
           />
         </div>
-        {/* Véu quente + transição verde para o título */}
-        <div aria-hidden className="login-fusao-veu pointer-events-none absolute inset-0" />
-        <div className="relative -mt-28 px-6 pb-9 pt-2 text-center text-white [text-shadow:0_1px_12px_rgba(10,61,48,0.55)]">
-          <h1 className="text-[34px] font-bold leading-tight tracking-tight">
-            Finanças Tenda 2
-          </h1>
-          <p className="mx-auto mt-1 max-w-[30ch] text-[15px] leading-snug text-white/95">
-            Queremos participar de todas as suas conquistas
-          </p>
-        </div>
-        {/* Fusão da base da seção com o fundo creme da página */}
-        <div
-          aria-hidden
-          className="login-fusao-base pointer-events-none absolute inset-x-0 bottom-0 h-10"
-        />
-      </section>
+        {/* Brilho âmbar + véu verde para título e formulário */}
+        <div className="login-fundo-veu absolute inset-0" />
+      </div>
+
+      {/* Espaço da imagem; encolhe em telas baixas, com rolagem se preciso */}
+      <div aria-hidden className="min-h-[30dvh] flex-1" />
+
+      <div className="anim-fade-up relative text-center text-white [text-shadow:0_1px_14px_rgba(10,61,48,0.65)]">
+        <h1 className="text-[34px] font-bold leading-tight tracking-tight">
+          Finanças Tenda 2
+        </h1>
+        <p className="mx-auto mt-1 max-w-[30ch] text-[15px] leading-snug text-white/95">
+          Queremos participar de todas as suas conquistas
+        </p>
+        <span className="sr-only">
+          Sagrada Família: Maria com o menino Jesus no colo e José ao lado, em
+          aquarela
+        </span>
+      </div>
 
       <form
         action={loginAction}
-        className="anim-fade-up-1 mt-8 space-y-6"
+        className="anim-fade-up-1 relative mt-6 space-y-5 rounded-3xl border border-white/40 bg-[#faf7f0]/90 p-6 shadow-[0_24px_48px_rgba(10,61,48,0.35)] backdrop-blur-xl"
         aria-label="Entrar"
       >
         <div>
           <label
             htmlFor="email"
-            className="flex items-center gap-1.5 text-sm font-semibold text-muted"
+            className="flex items-center gap-1.5 text-sm font-semibold text-primary-dark"
           >
             <IconeEmail tamanho={18} className="text-primary" /> E-mail do
             casal
@@ -108,7 +103,7 @@ export default async function LoginPage({
         <div>
           <label
             htmlFor="senha"
-            className="flex items-center gap-1.5 text-sm font-semibold text-muted"
+            className="flex items-center gap-1.5 text-sm font-semibold text-primary-dark"
           >
             <IconeCadeado tamanho={18} className="text-primary" /> Senha
           </label>
@@ -143,7 +138,7 @@ export default async function LoginPage({
         {erro ? (
           <p
             role="alert"
-            className="flex items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 py-3 text-center text-sm font-semibold text-ink"
+            className="flex items-center justify-center gap-2 rounded-lg border border-line bg-white/95 px-4 py-3 text-center text-sm font-semibold text-ink"
           >
             <IconeAlerta tamanho={20} className="text-accent" />
             {MENSAGEM_ERRO_LOGIN}
@@ -153,7 +148,7 @@ export default async function LoginPage({
         <p className="text-center text-sm">
           <Link
             href="/trocar-senha"
-            className="inline-flex min-h-12 items-center font-bold text-primary underline focus-visible:outline-2 focus-visible:outline-accent"
+            className="inline-flex min-h-12 items-center font-bold text-primary-dark underline focus-visible:outline-2 focus-visible:outline-accent"
           >
             Trocar minha senha
           </Link>
