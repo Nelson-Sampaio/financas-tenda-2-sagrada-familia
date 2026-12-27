@@ -7,7 +7,10 @@
 import type { Sessao } from "./auth";
 import { demoDevAtivo } from "./auth-server";
 import { estadoDemo } from "./demo-server";
+import { carregarEscalaParaNotificacao } from "./escala-server";
+import { carregarPerfilCasal } from "./perfil-server";
 import {
+  notificacaoDaEscala,
   notificacaoParaUsuario,
   notificacoesDerivadas,
   ordenarNotificacoes,
@@ -77,6 +80,24 @@ export async function carregarNotificacoes(
     minhaCestaPublicada: contexto.minhaCestaPublicada,
     agora,
   });
+  // Escala do lanche: seg/ter/qua só para o casal da vez.
+  if (sessao.casalId) {
+    const [escala, perfil] = await Promise.all([
+      carregarEscalaParaNotificacao(),
+      carregarPerfilCasal(sessao.casalId),
+    ]);
+    const nome =
+      perfil?.nomeUsuario?.trim().split(/\s+/)[0] ??
+      sessao.nome.trim().split(/\s+/)[0] ??
+      null;
+    const daEscala = notificacaoDaEscala({
+      agora,
+      casalId: sessao.casalId,
+      escala,
+      nome: nome || null,
+    });
+    if (daEscala) derivadas.unshift(daEscala);
+  }
   let persistidas: NotificacaoVisao[] = [];
   if (process.env.DATABASE_URL) {
     const { prismaV2 } = await import("./prisma");

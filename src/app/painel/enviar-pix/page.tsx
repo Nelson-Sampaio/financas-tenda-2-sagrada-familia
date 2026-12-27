@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CopiarChavePix } from "@/components/copiar-chave-pix";
 import { EnviarComprovanteForm } from "@/components/enviar-comprovante-form";
 import {
   AvisoDemonstracao,
@@ -14,6 +15,8 @@ import {
 } from "@/components/icones";
 import { exigirSessao } from "@/lib/auth-server";
 import { carregarEstadoEnvio } from "@/lib/comprovante-server";
+import { carregarContaRecebedora } from "@/lib/conta-server";
+import { ROTULO_TIPO_CHAVE } from "@/lib/conta-recebedora";
 import { nomeMes } from "@/lib/painel";
 
 
@@ -21,6 +24,9 @@ import { nomeMes } from "@/lib/painel";
 export default async function EnviarPixPage() {
   const sessao = await exigirSessao("/painel/enviar-pix");
   const estado = await carregarEstadoEnvio(sessao);
+  // Admin não precisa ver a própria chave; só o casal deposita.
+  const conta =
+    sessao.perfil === "CASAL" ? await carregarContaRecebedora() : null;
   const agora = new Date();
   const mes = nomeMes(agora.getMonth() + 1);
 
@@ -104,6 +110,36 @@ export default async function EnviarPixPage() {
               ) : null}
             </section>
           ) : null}
+
+          {conta ? (
+            <section
+              aria-label="Para onde depositar"
+              className="rounded-xl border border-line bg-surface p-4"
+            >
+              <p className="font-bold">Para onde depositar</p>
+              <p className="mt-1 text-sm text-muted">
+                {conta.nomeRecebedor} · {conta.banco}
+                {conta.agencia ? ` · Ag. ${conta.agencia}` : ""}
+                {conta.conta ? ` · Conta ${conta.conta}` : ""}
+              </p>
+              <div className="mt-3 flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-muted">
+                    Chave Pix ({ROTULO_TIPO_CHAVE[conta.tipoChave]})
+                  </p>
+                  <p className="break-all font-bold text-primary">
+                    {conta.chavePix}
+                  </p>
+                </div>
+                <CopiarChavePix chave={conta.chavePix} />
+              </div>
+            </section>
+          ) : (
+            <p className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">
+              Conta para depósito ainda não configurada. Fale com o
+              administrador do grupo.
+            </p>
+          )}
 
           <EnviarComprovanteForm
             jaEnviou={estado.status === "AGUARDANDO"}

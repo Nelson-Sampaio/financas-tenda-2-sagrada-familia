@@ -202,12 +202,47 @@ para a babá e necessidades de todos. Por pedido do Nelson na limpeza
 de layout de 27/12/2026, esse aviso **não aparece mais em nenhuma
 tela**; a regra continua valendo no sistema.
 
-**Navegação (limpeza de layout de 27/12/2026):** menu inferior do
-casal Início/Lanche/Pix/Transparência/Perfil e do admin
-Início/Casais/Pix/Despesas/Lanche. A cesta é acessada **somente pelo
-ícone Lanche do menu** — sem card da cesta, banner nem ações rápidas
-na Home. Histórico fica no link "Ver histórico" da Home e Ajuda no
-Perfil.
+**Navegação (27/12/2026):** a troca do botão central Pix → **Lanche**
+é **só no perfil admin**, porque o admin não faz Pix para ele mesmo.
+Casal mantém como estava: Início/Lanche/**Pix**/Transparência/Perfil,
+com a cesta acessada somente pelo ícone Lanche do menu e o histórico
+no link "Ver histórico" da Home. Admin: Início/Casais/**Lanche**/
+Despesas/Cesta — o centro abre a escala, e o menu do admin se mantém
+mesmo ao abrir a cesta.
+
+**Escala do lanche (27/12/2026):** em `/admin/lanche` o admin define
+a ordem dos casais responsáveis por cada **quarta-feira** do mês
+(4 ou 5, conforme o calendário), mês a mês, com seletor por data
+(salvar/limpar) e botão **Preencher em rodízio**, que completa as
+quartas vazias seguindo quem já foi escalado — ninguém repete antes
+de todos passarem (janeiro, fevereiro e assim sucessivamente); o
+admin ajusta manualmente depois. Um casal por data; casal inativo
+mantém as datas passadas e não é atribuído de novo. Os casais **não
+veem a lista completa**: só o casal da vez recebe notificação no
+sino na segunda ("Essa semana é sua vez…"), na terça ("Lembre-se…")
+e na quarta ("E aí, {nome}? Já selecionou as guloseimas…"), uma por
+dia, sumindo depois da quarta.
+
+**Como testar na demonstração:** suba `npm run dev`, entre como admin
+(`admin@exemplo.local` / `admin123`) e abra o botão central Lanche (só o admin tem essa troca; o casal mantém o Pix no centro)
+para ver/montar a escala deste mês e do próximo (já vem preenchida
+em rodízio com casais fictícios). Entre como casal
+(`casal@exemplo.local` / `casal123`): Maria e Carlos estão escalados
+para a próxima quarta-feira, então o sino mostra a notificação da
+vez na segunda, terça e quarta dessa semana.
+
+## Conta recebedora
+
+Em `/admin/configuracoes` (link "Conta recebedora" na Home do admin)
+o admin configura a conta que recebe os depósitos: **chave Pix**,
+**tipo da chave** (CPF/CNPJ, e-mail, telefone ou aleatória, com
+validação básica por tipo), **nome do recebedor**, **banco** e,
+opcionalmente, agência e conta. É um registro único, editável só
+pelo admin. Na tela de enviar comprovante, o casal vê para onde
+depositar — recebedor, banco e chave Pix com botão **Copiar**; se o
+admin ainda não configurou, aparece um aviso curto para falar com o
+admin, sem bloquear o envio. Na demonstração a conta vem com dados
+fictícios de exemplo (`tenda2@exemplo.local`).
 
 ## Lançamento
 

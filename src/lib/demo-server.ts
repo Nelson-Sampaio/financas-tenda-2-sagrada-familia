@@ -5,6 +5,8 @@
  * 100% fictício; reiniciar o servidor volta ao estado inicial.
  * Nunca importar em componente cliente.
  */
+import type { ContaRecebedora } from "./conta-recebedora";
+import { isoDeDataLocal, quartasDoMes } from "./escala-lanche";
 import {
   VALOR_MENSALIDADE_CENTAVOS,
   type StatusPagamento,
@@ -90,6 +92,13 @@ export interface NotificacaoDemo {
   lidaPor: string[];
 }
 
+export interface EscalaDemo {
+  id: string;
+  /** quarta-feira da reunião, ISO AAAA-MM-DD */
+  data: string;
+  casalId: string;
+}
+
 export interface EstadoDemo {
   casais: CasalDemo[];
   pagamentos: PagamentoDemo[];
@@ -98,6 +107,8 @@ export interface EstadoDemo {
   cestas: CestaDemo[];
   alergias: MensagemAlergiaDemo[];
   notificacoes: NotificacaoDemo[];
+  escala: EscalaDemo[];
+  contaRecebedora: ContaRecebedora | null;
   senhasDemo: Record<string, string>;
   proximoId: number;
 }
@@ -195,8 +206,44 @@ function estadoInicial(): EstadoDemo {
       lancadoPorNome: "Admin Exemplo (dev)",
     });
   });
+  // Escala do lanche demo: quartas deste mês e do próximo em
+  // rodízio pelos casais fictícios; o casal demo (Maria e Carlos)
+  // fica com a próxima quarta para a notificação seg/ter/qua
+  // aparecer ao testar. 100% fictício.
+  const proximoMes = deslocarMes(ano, mes, 1);
+  const quartasDemo = [
+    ...quartasDoMes(ano, mes),
+    ...quartasDoMes(proximoMes.ano, proximoMes.mes),
+  ];
+  const hojeIso = isoDeDataLocal(agora);
+  const proximaQuarta =
+    quartasDemo.find((data) => data >= hojeIso) ?? quartasDemo[0];
+  let indiceRodizio = 1; // começa em demo-casal-2
+  const escala: EscalaDemo[] = quartasDemo.map((data, i) => {
+    let casalId: string;
+    if (data === proximaQuarta) {
+      casalId = "demo-casal-1";
+    } else {
+      casalId = casais[indiceRodizio % casais.length].id;
+      if (casalId === "demo-casal-1") {
+        indiceRodizio += 1;
+        casalId = casais[indiceRodizio % casais.length].id;
+      }
+      indiceRodizio += 1;
+    }
+    return { id: `demo-escala-${i + 1}`, data, casalId };
+  });
   return {
     casais,
+    escala,
+    contaRecebedora: {
+      chavePix: "tenda2@exemplo.local",
+      tipoChave: "EMAIL",
+      nomeRecebedor: "Grupo Tenda 2 (exemplo)",
+      banco: "Banco Exemplo",
+      agencia: null,
+      conta: null,
+    },
     pagamentos,
     despesas,
     lanches: [

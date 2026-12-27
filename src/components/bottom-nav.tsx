@@ -31,24 +31,30 @@ const itemsAdmin: ItemNav[] = [
   { label: "Início", Icone: IconeInicio, href: "/admin" },
   { label: "Casais", Icone: IconeCasais, href: "/admin/casais" },
   { label: "Despesas", Icone: IconeDespesas, href: "/admin/despesas" },
-  { label: "Lanche", Icone: IconeCesta, href: "/painel/lanche" },
+  { label: "Cesta", Icone: IconeCesta, href: "/painel/lanche" },
 ];
 
 /**
- * Navegação inferior mobile com botão central Pix.
- * Casal: Início/Lanche/Pix/Transpar./Perfil (cesta só por aqui).
- * Admin: Início/Casais/Pix/Despesas/Lanche. Lanche ativo também
- * nas subrotas /painel/lanche/*.
+ * Navegação inferior mobile. Decisão de Nelson em 27/12/2026: a
+ * troca Pix → Lanche no botão central é SÓ do admin, porque o admin
+ * não faz Pix para ele mesmo; o casal mantém o Pix no centro.
+ * Casal: Início/Lanche/Pix/Transpar./Perfil (cesta só pelo menu).
+ * Admin: Início/Casais/Lanche/Despesas/Cesta — centro abre a escala.
+ * O perfil vem da sessão (layout), então o admin mantém o menu dele
+ * mesmo ao abrir a cesta em /painel/lanche.
  * Ícones Phosphor duotone; ativo em verde + negrito + indicador,
  * sem depender só da cor.
  */
-export function BottomNav() {
+export function BottomNav({ perfil }: { perfil: "ADMIN" | "CASAL" | null }) {
   const pathname = usePathname();
   // Login e troca de senha não mostram menu inferior (v2).
   if (pathname === "/" || pathname === "/trocar-senha") return null;
-  const pixAtivo = pathname === "/painel/enviar-pix";
-  const noAdmin = pathname.startsWith("/admin");
-  const items = noAdmin ? itemsAdmin : itemsCasal;
+  const ehAdmin = perfil === "ADMIN";
+  const centroHref = ehAdmin ? "/admin/lanche" : "/painel/enviar-pix";
+  const centroAtivo = ehAdmin
+    ? pathname === "/admin/lanche"
+    : pathname === "/painel/enviar-pix";
+  const items = ehAdmin ? itemsAdmin : itemsCasal;
   const estaAtivo = (item: ItemNav) =>
     pathname === item.href ||
     (item.href !== "/admin" &&
@@ -67,19 +73,19 @@ export function BottomNav() {
 
         <div className="flex flex-col items-center gap-1 pb-2">
           <Link
-            href="/painel/enviar-pix"
-            aria-label="Enviar comprovante Pix"
-            aria-current={pixAtivo ? "page" : undefined}
+            href={centroHref}
+            aria-label={ehAdmin ? "Escala do lanche" : "Enviar comprovante Pix"}
+            aria-current={centroAtivo ? "page" : undefined}
             className={`-mt-6 flex h-14 w-14 items-center justify-center rounded-full text-white shadow-lg shadow-primary/30 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-              pixAtivo ? "bg-accent" : "bg-primary hover:bg-primary-dark"
+              centroAtivo ? "bg-accent" : "bg-primary hover:bg-primary-dark"
             }`}
           >
-            <IconePix tamanho={30} />
+            {ehAdmin ? <IconeCesta tamanho={30} /> : <IconePix tamanho={30} />}
           </Link>
           <span
-            className={`text-[11px] font-medium ${pixAtivo ? "font-bold text-primary" : "text-muted"}`}
+            className={`text-[11px] font-medium ${centroAtivo ? "font-bold text-primary" : "text-muted"}`}
           >
-            Pix
+            {ehAdmin ? "Lanche" : "Pix"}
           </span>
         </div>
 

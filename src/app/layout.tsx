@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { BottomNav } from "@/components/bottom-nav";
+import { sessaoAtual } from "@/lib/auth-server";
 import "./globals.css";
 
 const inter = Inter({
@@ -20,7 +21,7 @@ export const viewport: Viewport = {
   themeColor: "#125947",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -31,7 +32,7 @@ export default function RootLayout({
         <div className="mx-auto w-full max-w-md px-6 pb-28 pt-10">
           {children}
         </div>
-        <BottomNav />
+        <BottomNav perfil={(await sessaoAtual())?.perfil ?? null} />
       </body>
     </html>
   );

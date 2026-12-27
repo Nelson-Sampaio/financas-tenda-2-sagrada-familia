@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { logoutAction } from "@/app/actions";
 import {
   CardAguardando,
@@ -7,7 +8,7 @@ import {
 } from "@/components/admin-ui";
 import { SinoNotificacoes } from "@/components/sino-notificacoes";
 import { AvisoDemonstracao, CabecalhoTela } from "@/components/painel-ui";
-import { IconeSair } from "@/components/icones";
+import { IconeAvancar, IconeConfiguracoes, IconeSair } from "@/components/icones";
 import { exigirSessao } from "@/lib/auth-server";
 import { carregarVisaoAdmin } from "@/lib/admin-server";
 import { contarNaoLidas } from "@/lib/notificacoes";
@@ -57,6 +58,15 @@ export default async function AdminPage({
       {visao.demonstracao ? <AvisoDemonstracao /> : null}
 
       <CardsMesAnoAdmin visao={visao} />
+
+      <Link
+        href="/admin/configuracoes"
+        className="flex min-h-12 items-center gap-2 rounded-xl border border-line bg-surface px-4 font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
+      >
+        <IconeConfiguracoes tamanho={22} />
+        <span className="flex-1">Conta recebedora</span>
+        <IconeAvancar tamanho={20} />
+      </Link>
 
       {aguardando > 0 ? (
         <section aria-label="Comprovantes aguardando confirmação" className="space-y-3">

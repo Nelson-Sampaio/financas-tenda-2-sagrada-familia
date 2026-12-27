@@ -57,6 +57,7 @@ model Casal {
   cestas         CestaLanche[]
   alergias       MensagemAlergia[] @relation("AlergiaRemetente")
   notificacoes   Notificacao[]
+  escalasLanche  EscalaLanche[]
   criadoEm       DateTime         @default(now())
 }
 
@@ -199,4 +200,40 @@ model NotificacaoLeitura {
   usuario     Usuario     @relation(fields: [usuarioId], references: [id])
 
   @@unique([notificacaoId, usuarioId])
+}
+
+// ---- Escala do lanche (27/12/2026): ordem dos casais responsáveis ----
+
+model EscalaLanche {
+  id       String   @id @default(cuid())
+  // Quarta-feira da reunião (gravada ao meio-dia UTC); um casal por data.
+  data     DateTime @unique
+  casalId  String
+  criadoEm DateTime @default(now())
+
+  casal Casal @relation(fields: [casalId], references: [id])
+  // Casal desativado mantém as datas passadas (histórico) e não é
+  // atribuído de novo: a tela do admin só oferece casais ativos.
+  // Sem relação com Pagamento/Despesa: lanche nunca entra no saldo.
+}
+
+// ---- Conta recebedora dos depósitos (27/12/2026) ----
+
+enum TipoChavePix {
+  CPF_CNPJ
+  EMAIL
+  TELEFONE
+  ALEATORIA
+}
+
+model ConfiguracaoConta {
+  // Registro único: id fixo "unica", editável só pelo admin.
+  id            String       @id @default("unica")
+  chavePix      String
+  tipoChave     TipoChavePix
+  nomeRecebedor String
+  banco         String
+  agencia       String?
+  conta         String?
+  atualizadoEm  DateTime     @updatedAt
 }

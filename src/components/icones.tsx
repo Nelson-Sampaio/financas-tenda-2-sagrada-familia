@@ -26,9 +26,11 @@ import {
   ClockCounterClockwiseIcon,
   CoffeeIcon,
   EnvelopeSimpleIcon,
+  CopyIcon,
   FileArrowUpIcon,
   FirstAidKitIcon,
   HamburgerIcon,
+  GearIcon,
   HandCoinsIcon,
   HandHeartIcon,
   HeartIcon,
@@ -129,6 +131,8 @@ export const IconeBaba = duotone(BabyIcon);
 export const IconeLista = duotone(ListChecksIcon);
 export const IconeCheck = duotone(CheckIcon);
 export const IconeSelo = duotone(SealCheckIcon);
+export const IconeConfiguracoes = duotone(GearIcon);
+export const IconeCopiar = duotone(CopyIcon);
 
 /** Status de pagamento: forma + cor, sem depender só da cor. */
 const ICONE_STATUS: Record<StatusPagamento, ReturnType<typeof duotone>> = {

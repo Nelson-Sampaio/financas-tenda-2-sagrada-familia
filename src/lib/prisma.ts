@@ -28,6 +28,8 @@ export interface PrismaV2 {
   pagamento: any;
   mensalidade: any;
   despesa: any;
+  escalaLanche: any;
+  configuracaoConta: any;
 }
 
 export function prismaV2(): PrismaV2 {

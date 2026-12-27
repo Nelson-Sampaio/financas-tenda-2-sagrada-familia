@@ -11,6 +11,11 @@ import {
   recusarPagamentoAdmin,
   type ResultadoAdmin,
 } from "@/lib/admin-server";
+import { salvarContaRecebedora } from "@/lib/conta-server";
+import {
+  definirResponsavelEscala,
+  preencherRodizioMes,
+} from "@/lib/escala-server";
 
 function voltar(destino: string, resultado: ResultadoAdmin): never {
   const parametro = resultado.ok
@@ -70,4 +75,52 @@ export async function reativarCasalAction(formData: FormData) {
   await exigirSessao("/admin/casais");
   const casalId = String(formData.get("casalId") ?? "");
   voltar("/admin/casais", await definirCasalAtivoAdmin(casalId, true));
+}
+
+function voltarEscala(
+  ano: string,
+  mes: string,
+  resultado: { ok: true; mensagem: string } | { ok: false; erro: string },
+): never {
+  const parametro = resultado.ok
+    ? `msg=${encodeURIComponent(resultado.mensagem)}`
+    : `erro=${encodeURIComponent(resultado.erro)}`;
+  redirect(`/admin/lanche?ano=${ano}&mes=${mes}&${parametro}`);
+}
+
+export async function salvarEscalaAction(formData: FormData) {
+  await exigirSessao("/admin/lanche");
+  const data = String(formData.get("data") ?? "");
+  const casalId = String(formData.get("casalId") ?? "") || null;
+  voltarEscala(
+    String(formData.get("ano") ?? ""),
+    String(formData.get("mes") ?? ""),
+    await definirResponsavelEscala(data, casalId),
+  );
+}
+
+export async function preencherRodizioAction(formData: FormData) {
+  await exigirSessao("/admin/lanche");
+  const ano = Number(formData.get("ano"));
+  const mes = Number(formData.get("mes"));
+  voltarEscala(
+    String(ano),
+    String(mes),
+    await preencherRodizioMes(ano, mes),
+  );
+}
+
+export async function salvarContaAction(formData: FormData) {
+  await exigirSessao("/admin/configuracoes");
+  voltar(
+    "/admin/configuracoes",
+    await salvarContaRecebedora({
+      chavePix: String(formData.get("chavePix") ?? ""),
+      tipoChave: String(formData.get("tipoChave") ?? ""),
+      nomeRecebedor: String(formData.get("nomeRecebedor") ?? ""),
+      banco: String(formData.get("banco") ?? ""),
+      agencia: String(formData.get("agencia") ?? ""),
+      conta: String(formData.get("conta") ?? ""),
+    }),
+  );
 }

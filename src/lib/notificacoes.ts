@@ -4,6 +4,7 @@
  * Derivadas do estado atual: lembrete de contribuição e vez do lanche.
  * Sem push no celular nesta versão.
  */
+import { quartaDaSemana, type AtribuicaoEscala } from "./escala-lanche";
 import type { StatusPagamento } from "./regras";
 
 export type TipoNotificacao =
@@ -93,4 +94,43 @@ export function ordenarNotificacoes(
   return [...notificacoes].sort(
     (a, b) => b.criadoEm.getTime() - a.criadoEm.getTime(),
   );
+}
+
+/**
+ * Notificação da escala do lanche: só para o casal responsável pela
+ * quarta-feira desta semana, uma por dia — segunda, terça e quarta.
+ * Some depois da quarta; admin (sem casal) nunca recebe.
+ */
+export function notificacaoDaEscala(entrada: {
+  agora: Date;
+  casalId: string | null;
+  escala: AtribuicaoEscala[];
+  /** primeiro nome do perfil, para o texto da quarta */
+  nome: string | null;
+}): NotificacaoVisao | null {
+  const { agora, casalId, escala, nome } = entrada;
+  if (!casalId) return null;
+  const diaSemana = agora.getDay(); // 1=segunda, 2=terça, 3=quarta
+  if (diaSemana < 1 || diaSemana > 3) return null;
+  const quarta = quartaDaSemana(agora);
+  const vez = escala.find((a) => a.data === quarta);
+  if (!vez || vez.casalId !== casalId) return null;
+  const texto =
+    diaSemana === 1
+      ? "Essa semana é sua vez de fazer aquele lanche delicioso para nossas crianças"
+      : diaSemana === 2
+        ? "Lembre-se: essa semana é você quem vai agradar aqueles anjinhos"
+        : nome
+          ? `E aí, ${nome}? Já selecionou as guloseimas na cesta de lanche?`
+          : "E aí? Já selecionou as guloseimas na cesta de lanche?";
+  return {
+    id: `derivada-escala-${quarta}-${diaSemana}`,
+    tipo: "VEZ_DO_LANCHE",
+    titulo: "Lanche da reunião",
+    texto,
+    href: "/painel/lanche",
+    criadoEm: agora,
+    lida: false,
+    derivada: true,
+  };
 }
