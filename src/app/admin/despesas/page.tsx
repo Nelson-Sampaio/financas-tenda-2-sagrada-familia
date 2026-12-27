@@ -39,7 +39,7 @@ export default async function DespesasPage({
       <CabecalhoTela titulo="Despesas" />
       <FeedbackAdmin msg={msg} erro={erro} />
 
-      <form action={lancarDespesaAction} className="space-y-5">
+      <form action={lancarDespesaAction} className="grid max-w-3xl gap-5 md:grid-cols-2">
         <label className="block font-bold">
           Mês de referência
           <input
@@ -81,7 +81,7 @@ export default async function DespesasPage({
         </label>
         <button
           type="submit"
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-bold text-white transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary md:col-span-2 px-5 font-bold text-white transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <IconeDespesas tamanho={22} /> Lançar Despesa
         </button>
@@ -117,7 +117,8 @@ export default async function DespesasPage({
           </form>
         </div>
         {visao.despesas.length > 0 ? (
-          visao.despesas.map((despesa) => (
+          <div className="grid items-start gap-3 lg:grid-cols-2">
+          {visao.despesas.map((despesa) => (
             <article
               key={despesa.id}
               className="rounded-xl border border-line bg-surface p-4"
@@ -154,7 +155,8 @@ export default async function DespesasPage({
                 </form>
               </details>
             </article>
-          ))
+          ))}
+          </div>
         ) : (
           <div className="rounded-xl border border-line bg-surface p-6 text-center">
             <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">

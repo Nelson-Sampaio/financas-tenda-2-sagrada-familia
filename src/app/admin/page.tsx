@@ -68,7 +68,7 @@ export default async function AdminPage({
       </Link>
 
       {aguardando > 0 ? (
-        <section aria-label="Comprovantes aguardando confirmação" className="space-y-3">
+        <section aria-label="Comprovantes aguardando confirmação" className="grid items-start gap-3 lg:grid-cols-2">
           {visao.aguardando.map((item) => (
             <CardAguardando key={item.casalId} item={item} />
           ))}

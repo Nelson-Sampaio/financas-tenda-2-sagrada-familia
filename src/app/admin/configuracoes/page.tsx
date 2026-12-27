@@ -25,7 +25,7 @@ export default async function AdminConfiguracoesPage({
     <main className="space-y-6">
       <CabecalhoTela titulo="Conta recebedora" />
       <FeedbackAdmin msg={params.msg} erro={params.erro} />
-      <form action={salvarContaAction} className="space-y-4">
+      <form action={salvarContaAction} className="grid max-w-3xl gap-4 md:grid-cols-2">
         <div>
           <label htmlFor="tipoChave" className={rotulo}>
             Tipo da chave Pix
@@ -84,7 +84,7 @@ export default async function AdminConfiguracoesPage({
             className={`${campo} mt-1`}
           />
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 md:col-span-2">
           <div>
             <label htmlFor="agencia" className={rotulo}>
               Agência <span className="font-normal text-muted">(opcional)</span>
@@ -112,7 +112,7 @@ export default async function AdminConfiguracoesPage({
         </div>
         <button
           type="submit"
-          className="min-h-12 w-full rounded-lg bg-primary px-4 font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="min-h-12 w-full rounded-lg bg-primary px-4 font-bold text-white md:col-span-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Salvar conta recebedora
         </button>

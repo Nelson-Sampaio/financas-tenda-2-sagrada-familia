@@ -23,7 +23,7 @@ export default async function NovoCasalPage({
       <CabecalhoTela titulo="Cadastrar casal" />
       <FeedbackAdmin erro={erro} />
 
-      <form action={cadastrarCasalAction} className="space-y-5">
+      <form action={cadastrarCasalAction} className="grid max-w-3xl gap-5 md:grid-cols-2">
         <label className="block font-bold">
           Nome do casal
           <input
@@ -60,7 +60,7 @@ export default async function NovoCasalPage({
             Combine com o casal; eles trocam no primeiro acesso.
           </span>
         </label>
-        <label className="flex min-h-12 items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4">
+        <label className="flex min-h-12 items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4 md:col-span-2">
           <span>
             <span className="block font-bold">Casal ativo neste mês</span>
             <span className="text-sm text-muted">
@@ -76,7 +76,7 @@ export default async function NovoCasalPage({
         </label>
         <button
           type="submit"
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-bold text-white transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary md:col-span-2 px-5 font-bold text-white transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <IconeCadastrarCasal tamanho={22} /> Salvar casal
         </button>

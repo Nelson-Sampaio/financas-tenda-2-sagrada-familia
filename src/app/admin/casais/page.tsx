@@ -42,7 +42,7 @@ export default async function CasaisPage({
       />
       <FeedbackAdmin msg={msg} erro={erro} />
 
-      <div className="grid grid-cols-4 gap-2" aria-label="Contadores do mês">
+      <div className="grid grid-cols-4 gap-2 md:gap-3" aria-label="Contadores do mês">
         {contadoresUi.map((item) => (
           <div key={item.rotulo} className="flex flex-col items-center gap-2">
             <span className="flex h-14 w-14 items-center justify-center rounded-full border border-line bg-surface text-primary shadow-sm">
@@ -79,7 +79,7 @@ export default async function CasaisPage({
         <IconeCadastrarCasal tamanho={22} /> Cadastrar casal
       </Link>
 
-      <section aria-label="Lista de casais" className="space-y-3">
+      <section aria-label="Lista de casais" className="grid items-start gap-3 lg:grid-cols-2">
         {filtrados.length > 0 ? (
           filtrados.map((item) => (
             <LinhaCasalAdmin key={item.casalId} item={item} />

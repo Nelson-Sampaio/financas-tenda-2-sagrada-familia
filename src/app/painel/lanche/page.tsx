@@ -38,7 +38,7 @@ export default async function LanchePage() {
         <h2 id="categorias-lanche" className="text-xl font-bold">
           Categorias
         </h2>
-        <ul className="mt-3 grid grid-cols-3 gap-3">
+        <ul className="mt-3 grid grid-cols-3 gap-3 md:grid-cols-6">
           {CATEGORIAS_LANCHE.map((categoria) => {
             const naCesta =
               minhaCesta?.itens.filter((i) => i.categoria === categoria.rotulo)
@@ -134,7 +134,7 @@ export default async function LanchePage() {
           {nomeMesCapitalizado(agora.getMonth() + 1)} de {agora.getFullYear()}
         </p>
         {publicadas.length > 0 ? (
-          <ul className="mt-3 space-y-3">
+          <ul className="mt-3 grid gap-3 md:grid-cols-2">
             {publicadas.map((cesta) => (
               <li key={cesta.id}>
                 <Link

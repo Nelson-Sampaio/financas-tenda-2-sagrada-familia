@@ -73,7 +73,7 @@ export function PerfilForm({ perfil }: { perfil: PerfilCasal }) {
     ESTADO_INICIAL,
   );
   return (
-    <form action={acao} className="space-y-6" aria-label="Personalizar perfil">
+    <form action={acao} className="grid gap-6 md:grid-cols-2" aria-label="Personalizar perfil">
       <div>
         <label htmlFor="nomeUsuario" className="text-sm font-semibold text-muted">
           Seu nome
@@ -112,7 +112,7 @@ export function PerfilForm({ perfil }: { perfil: PerfilCasal }) {
         refAtual={perfil.fotoConjugeRef}
         nomeRemover="removerFotoConjuge"
       />
-      <div aria-live="polite">
+      <div aria-live="polite" className="md:col-span-2">
         {estado.mensagem ? (
           <p
             role={estado.ok ? "status" : "alert"}
@@ -134,7 +134,7 @@ export function PerfilForm({ perfil }: { perfil: PerfilCasal }) {
       <button
         type="submit"
         disabled={salvando}
-        className="flex min-h-14 w-full items-center justify-center gap-2 rounded-lg bg-primary text-base font-bold text-white transition hover:bg-primary-dark disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="flex min-h-14 w-full items-center justify-center gap-2 rounded-lg bg-primary md:col-span-2 text-base font-bold text-white transition hover:bg-primary-dark disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <IconePerfil tamanho={22} />
         {salvando ? "Salvando…" : "Salvar perfil"}

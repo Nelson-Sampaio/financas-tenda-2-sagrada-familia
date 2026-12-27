@@ -29,7 +29,7 @@ export default async function AjudaPage() {
   return (
     <main className="space-y-6">
       <CabecalhoTela titulo="Ajuda" />
-      <div className="space-y-3">
+      <div className="grid items-start gap-3 md:grid-cols-2">
         {itens.map((item) => (
           <section
             key={item.pergunta}

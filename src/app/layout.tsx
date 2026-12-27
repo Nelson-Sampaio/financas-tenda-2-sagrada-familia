@@ -45,7 +45,7 @@ export default async function RootLayout({
   return (
     <html lang="pt-BR" className={inter.variable}>
       <body className="min-h-dvh bg-bg font-sans text-ink antialiased">
-        <div className="mx-auto w-full max-w-md px-6 pb-28 pt-10">
+        <div className="mx-auto w-full max-w-md px-6 pb-28 pt-10 md:max-w-3xl md:px-8 md:pb-12 md:pt-12 lg:max-w-5xl lg:px-10 xl:max-w-6xl">
           {children}
         </div>
         <BottomNav perfil={(await sessaoAtual())?.perfil ?? null} />

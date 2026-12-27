@@ -135,6 +135,7 @@ export default async function TransparenciaPage({
         subtitulo={`${nomeMesCapitalizado(visao.mes)} de ${visao.ano}`}
       />
 
+      <div className="grid items-start gap-6 lg:grid-cols-2">
       <section
         aria-label="Acumulado dos meses fechados"
         className="overflow-hidden rounded-xl bg-primary text-white shadow-lg shadow-primary/20"
@@ -213,8 +214,9 @@ export default async function TransparenciaPage({
         </h2>
         <SaldoCard visao={visao} />
       </section>
+      </div>
 
-      <section aria-label="Totais do mês" className="grid grid-cols-2 gap-3">
+      <section aria-label="Totais do mês" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cartoes.map((cartao) => (
           <div
             key={cartao.rotulo}
@@ -270,7 +272,7 @@ export default async function TransparenciaPage({
           Despesas do grupo neste mês
         </h2>
         {visao.despesas.length > 0 ? (
-          <ul className="mt-3 space-y-3">
+          <ul className="mt-3 grid gap-3 md:grid-cols-2">
             {visao.despesas.map((despesa) => (
               <li
                 key={despesa.id}

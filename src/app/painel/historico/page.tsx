@@ -15,7 +15,7 @@ export default async function HistoricoPage() {
       <CabecalhoTela titulo="Histórico" />
 
       {visao.historico.length > 0 ? (
-        <ul className="space-y-3">
+        <ul className="grid gap-3 md:grid-cols-2">
           {visao.historico.map((item) => (
             <li
               key={`${item.ano}-${item.mes}`}

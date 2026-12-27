@@ -86,11 +86,11 @@ export function CabecalhoTela({
 }) {
   return (
     <header>
-      <h1 className="text-[32px] font-bold leading-tight tracking-tight">
+      <h1 className="text-[32px] font-bold leading-tight tracking-tight md:text-4xl">
         {titulo}
       </h1>
       {subtitulo ? (
-        <p className="mt-1 text-[15px] text-muted">{subtitulo}</p>
+        <p className="mt-1 text-[15px] text-muted md:text-base">{subtitulo}</p>
       ) : null}
     </header>
   );

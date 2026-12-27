@@ -51,9 +51,10 @@ export default async function PainelPage() {
         </div>
       </div>
 
-      <SaldoCard visao={visao} />
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <SaldoCard visao={visao} />
 
-      <section aria-labelledby="meu-pagamento">
+        <section aria-labelledby="meu-pagamento">
         <div className="flex items-center justify-between gap-4">
           <h2 id="meu-pagamento" className="text-xl font-bold">
             Meu pagamento
@@ -105,8 +106,8 @@ export default async function PainelPage() {
               : "Nenhum pagamento neste mês."}
           </p>
         )}
-      </section>
-
+        </section>
+      </div>
     </main>
   );
 }

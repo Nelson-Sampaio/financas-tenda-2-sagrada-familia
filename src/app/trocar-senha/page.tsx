@@ -7,7 +7,7 @@ import { sessaoAtual } from "@/lib/auth-server";
 export default async function TrocarSenhaPage() {
   const sessao = await sessaoAtual();
   return (
-    <main className="anim-fade-up space-y-6">
+    <main className="anim-fade-up mx-auto w-full max-w-md space-y-6">
       <header>
         <h1 className="flex items-center gap-3 text-[32px] font-bold leading-tight tracking-tight">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">

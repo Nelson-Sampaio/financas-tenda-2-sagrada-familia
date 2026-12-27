@@ -60,7 +60,7 @@ export function CardsMesAnoAdmin({ visao }: { visao: VisaoAdmin }) {
   const { resumo, contadores, resumoAno } = visao;
   const faltam = Math.max(0, contadores.ativos - contadores.pagos);
   return (
-    <div className="space-y-3">
+    <div className="grid items-stretch gap-3 md:grid-cols-2">
       <section
         aria-label="Card do mês"
         className="overflow-hidden rounded-xl bg-primary text-white shadow-lg shadow-primary/20"

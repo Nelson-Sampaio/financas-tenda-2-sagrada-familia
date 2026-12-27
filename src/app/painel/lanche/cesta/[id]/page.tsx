@@ -41,7 +41,8 @@ export default async function CestaPage({
       />
 
       {grupos.length > 0 ? (
-        grupos.map((grupo) => (
+        <div className="grid items-start gap-6 md:grid-cols-2">
+        {grupos.map((grupo) => (
           <section key={grupo.categoria} aria-label={grupo.categoria}>
             <h2 className="flex items-center gap-2 text-xl font-bold">
               <IconeCategoriaLanche
@@ -83,7 +84,8 @@ export default async function CestaPage({
               </Link>
             ) : null}
           </section>
-        ))
+        ))}
+        </div>
       ) : (
         <p className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">
           Esta cesta ainda não tem itens.

@@ -30,7 +30,7 @@ export default async function EnviarPixPage() {
   const mes = nomeMes(agora.getMonth() + 1);
 
   return (
-    <main className="space-y-6">
+    <main className="mx-auto w-full max-w-2xl space-y-6">
       <CabecalhoTela
         titulo="Enviar comprovante"
         subtitulo={`Mensalidade de ${mes}`}

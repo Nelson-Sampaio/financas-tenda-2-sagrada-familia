@@ -37,7 +37,7 @@ export default async function LoginPage({
   const { erro, msg } = await searchParams;
 
   return (
-    <main className="relative -mx-6 -mb-28 -mt-10 flex min-h-dvh flex-col px-6 pb-10">
+    <main className="relative -mx-6 -mb-28 -mt-10 flex min-h-dvh flex-col px-6 pb-10 md:-mx-8 md:-mb-12 md:-mt-12 lg:-mx-10">
       {/* Background único da página inteira, atrás de tudo */}
       <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden">
         {/* A própria imagem, ampliada e desfocada, preenche as laterais */}
@@ -48,7 +48,7 @@ export default async function LoginPage({
           className="absolute inset-0 h-full w-full scale-125 object-cover object-[50%_18%] opacity-90 blur-2xl saturate-[1.05]"
         />
         {/* Imagem nítida fundida ao fundo, rostos preservados no topo */}
-        <div className="anim-zoom-lento absolute inset-x-0 top-0 mx-auto h-[72dvh] w-[min(100%,560px)]">
+        <div className="anim-zoom-lento absolute inset-x-0 top-0 mx-auto h-[72dvh] w-[min(100%,560px)] lg:w-[min(100%,680px)]">
           <Image
             src={sagradaFamilia2}
             alt=""
@@ -64,7 +64,7 @@ export default async function LoginPage({
       <div aria-hidden className="min-h-[30dvh] flex-1" />
 
       <div className="anim-fade-up relative text-center text-white [text-shadow:0_1px_14px_rgba(10,61,48,0.65)]">
-        <h1 className="text-[34px] font-bold leading-tight tracking-tight">
+        <h1 className="text-[34px] font-bold leading-tight tracking-tight md:text-5xl">
           Finanças Tenda 2
         </h1>
         <p className="mx-auto mt-1 max-w-[30ch] text-[15px] leading-snug text-white/95">
@@ -78,7 +78,7 @@ export default async function LoginPage({
 
       <form
         action={loginAction}
-        className="anim-fade-up-1 relative mt-6 space-y-5 rounded-3xl border border-white/40 bg-[#faf7f0]/90 p-6 shadow-[0_24px_48px_rgba(10,61,48,0.35)] backdrop-blur-xl"
+        className="anim-fade-up-1 relative mx-auto mt-6 w-full max-w-md space-y-5 rounded-3xl border border-white/40 bg-[#faf7f0]/90 p-6 shadow-[0_24px_48px_rgba(10,61,48,0.35)] backdrop-blur-xl"
         aria-label="Entrar"
       >
         <div>

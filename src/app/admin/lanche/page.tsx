@@ -79,7 +79,7 @@ export default async function AdminLanchePage({
         </button>
       </form>
 
-      <section aria-label={`Quartas-feiras de ${nomeMesCapitalizado(mes)}`} className="space-y-3">
+      <section aria-label={`Quartas-feiras de ${nomeMesCapitalizado(mes)}`} className="grid items-start gap-3 lg:grid-cols-2">
         {visao.quartas.map(({ data, casal }) => {
           const dia = Number(data.slice(8, 10));
           return (

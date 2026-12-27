@@ -64,33 +64,46 @@ export function BottomNav({ perfil }: { perfil: "ADMIN" | "CASAL" | null }) {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface/95 backdrop-blur"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface/95 backdrop-blur md:inset-x-auto md:left-0 md:top-0 md:h-dvh md:w-60 md:border-r md:border-t-0"
     >
-      <div className="relative mx-auto grid max-w-md grid-cols-5 items-end px-2 pb-[env(safe-area-inset-bottom)]">
-        {items.slice(0, 2).map((item) => (
-          <NavItem key={item.label} {...item} ativo={estaAtivo(item)} />
+      <div className="relative mx-auto grid max-w-md grid-cols-5 items-end px-2 pb-[env(safe-area-inset-bottom)] md:flex md:h-full md:max-w-none md:flex-col md:items-stretch md:justify-center md:gap-2 md:p-4">
+        {items.slice(0, 2).map((item, i) => (
+          <NavItem
+            key={item.label}
+            {...item}
+            ativo={estaAtivo(item)}
+            ordem={i + 1}
+          />
         ))}
 
-        <div className="flex flex-col items-center gap-1 pb-2">
+        <div className="flex flex-col items-center gap-1 pb-2 md:order-3 md:py-2">
           <Link
             href={centroHref}
             aria-label={ehAdmin ? "Escala do lanche" : "Enviar comprovante Pix"}
             aria-current={centroAtivo ? "page" : undefined}
-            className={`-mt-6 flex h-14 w-14 items-center justify-center rounded-full text-white shadow-lg shadow-primary/30 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+            className={`-mt-6 flex h-14 w-14 items-center justify-center gap-2 rounded-full text-white shadow-lg shadow-primary/30 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:mt-0 md:h-12 md:w-full md:rounded-xl ${
               centroAtivo ? "bg-accent" : "bg-primary hover:bg-primary-dark"
             }`}
           >
             {ehAdmin ? <IconeCesta tamanho={30} /> : <IconePix tamanho={30} />}
+            <span className="hidden font-bold md:inline">
+              {ehAdmin ? "Lanche" : "Pix"}
+            </span>
           </Link>
           <span
-            className={`text-[11px] font-medium ${centroAtivo ? "font-bold text-primary" : "text-muted"}`}
+            className={`text-[11px] font-medium md:hidden ${centroAtivo ? "font-bold text-primary" : "text-muted"}`}
           >
             {ehAdmin ? "Lanche" : "Pix"}
           </span>
         </div>
 
-        {items.slice(2).map((item) => (
-          <NavItem key={item.label} {...item} ativo={estaAtivo(item)} />
+        {items.slice(2).map((item, i) => (
+          <NavItem
+            key={item.label}
+            {...item}
+            ativo={estaAtivo(item)}
+            ordem={i + 4}
+          />
         ))}
       </div>
     </nav>
@@ -102,23 +115,27 @@ function NavItem({
   Icone,
   href,
   ativo,
-}: ItemNav & { ativo: boolean }) {
+  ordem,
+}: ItemNav & { ativo: boolean; ordem: number }) {
   return (
     <Link
       href={href}
       aria-current={ativo ? "page" : undefined}
-      className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 py-2 transition focus-visible:outline-2 focus-visible:outline-accent ${
-        ativo ? "font-bold text-primary" : "text-muted hover:text-primary"
+      style={{ order: ordem }}
+      className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 py-2 transition focus-visible:outline-2 focus-visible:outline-accent md:flex-row md:justify-start md:gap-3 md:rounded-xl md:px-4 ${
+        ativo
+          ? "font-bold text-primary md:bg-primary/10"
+          : "text-muted hover:text-primary md:hover:bg-primary/5"
       }`}
     >
       {ativo ? (
         <span
           aria-hidden
-          className="absolute top-0 h-1 w-8 rounded-full bg-accent"
+          className="absolute top-0 h-1 w-8 rounded-full bg-accent md:left-0 md:top-auto md:h-8 md:w-1"
         />
       ) : null}
       <Icone tamanho={24} />
-      <span className="text-[11px] font-medium">{label}</span>
+      <span className="text-[11px] font-medium md:text-base">{label}</span>
     </Link>
   );
 }
