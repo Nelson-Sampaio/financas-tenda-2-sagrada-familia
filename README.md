@@ -256,6 +256,33 @@ Em produção o app exige `DATABASE_URL` e `SESSION_SECRET` forte
 (32+ caracteres) e armazenamento persistente de comprovantes;
 usuários demo nunca são aceitos fora do desenvolvimento.
 
+## PWA — instalar no celular (sem lojas)
+
+Desde 27/12/2026 o app é um PWA: instala pela tela inicial, sem
+aprovação nem taxa das lojas da Apple/Google, e toda atualização
+publicada chega na hora para todos.
+
+- **Android (Chrome)**: abrir o link do app e tocar em Instalar
+  quando o navegador oferecer, ou usar o botão "Instalar app" na
+  tela Ajuda.
+- **iPhone (Safari)**: Compartilhar → Adicionar à Tela de Início.
+- Ícone: recorte quadrado da Sagrada Família
+  (`sagr.familia4.png`), legível em tamanho pequeno; tema verde
+  `#125947`, fundo creme `#FAF7F0`, tela cheia (standalone).
+- Service worker próprio (`public/sw.js`), sem dependência:
+  cache só da página offline, dos ícones e de assets estáticos
+  versionados. **Nunca** cacheia páginas autenticadas, API,
+  comprovantes, fotos de perfil ou dados financeiros; navegação é
+  rede primeiro, com a página "Sem conexão" se cair a internet.
+- Limites: saldo, comprovante e demais dados precisam de
+  internet; notificações push no iPhone só do iOS 16.4 para cima
+  e com o app instalado (push segue como versão futura).
+- Testar: PWA exige HTTPS (a Vercel já entrega) ou `localhost`.
+  Localmente, `npm run build && npm run start` e conferir no
+  DevTools → Application → Manifest/Service Workers; em
+  desenvolvimento (`npm run dev`) o service worker não registra,
+  de propósito, para não guardar versão velha.
+
 ## v2 — decisões e pendências
 
 Decisões de 26/12/2026: um login por casal mantido, com nome/foto do

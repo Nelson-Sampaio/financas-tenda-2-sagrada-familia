@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { BottomNav } from "@/components/bottom-nav";
+import { RegistroPwa } from "@/components/pwa";
 import { sessaoAtual } from "@/lib/auth-server";
 import "./globals.css";
 
@@ -13,6 +14,21 @@ export const metadata: Metadata = {
   title: "Finanças Tenda 2",
   description:
     "Transparência financeira do grupo de casais Tenda 2 Sagrada Família: mensalidades, comprovantes Pix e saldo do grupo.",
+  applicationName: "Finanças Tenda 2",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Tenda 2",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
 };
 
 export const viewport: Viewport = {
@@ -33,6 +49,7 @@ export default async function RootLayout({
           {children}
         </div>
         <BottomNav perfil={(await sessaoAtual())?.perfil ?? null} />
+        <RegistroPwa />
       </body>
     </html>
   );

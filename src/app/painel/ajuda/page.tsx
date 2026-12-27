@@ -1,4 +1,5 @@
 import { CabecalhoTela } from "@/components/painel-ui";
+import { BotaoInstalarApp } from "@/components/pwa";
 import { IconeCasais, IconePix, IconeStatus } from "@/components/icones";
 import { exigirSessao } from "@/lib/auth-server";
 
@@ -50,6 +51,14 @@ export default async function AjudaPage() {
           </section>
         ))}
       </div>
+      <section className="space-y-3 rounded-xl border border-line bg-surface p-5">
+        <h2 className="font-bold">Instalar no celular</h2>
+        <BotaoInstalarApp />
+        <p className="text-sm text-muted">
+          No iPhone: toque em Compartilhar e depois em Adicionar à Tela de
+          Início.
+        </p>
+      </section>
     </main>
   );
 }

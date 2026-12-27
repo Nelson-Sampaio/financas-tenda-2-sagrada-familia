@@ -34,6 +34,18 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        // Service worker sempre revalidado: atualização chega sem
+        // prender o usuário em versão velha.
+        source: "/sw.js",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "no-cache, no-store, must-revalidate",
+          },
+          { key: "Service-Worker-Allowed", value: "/" },
+        ],
+      },
     ];
   },
 };
