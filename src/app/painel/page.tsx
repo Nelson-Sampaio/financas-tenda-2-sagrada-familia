@@ -8,33 +8,52 @@ import {
   StatusBadge,
   subtituloMes,
 } from "@/components/painel-ui";
+import { SinoNotificacoes } from "@/components/sino-notificacoes";
 import { exigirSessao } from "@/lib/auth-server";
+import { carregarCestasDoMes } from "@/lib/lanche-server";
+import { contarNaoLidas } from "@/lib/notificacoes";
+import { carregarNotificacoes } from "@/lib/notificacoes-server";
 import { DESCRICAO_STATUS, nomeMes } from "@/lib/painel";
 import { carregarVisaoPainel } from "@/lib/painel-server";
+import { saudacaoDoCasal } from "@/lib/perfil";
+import { carregarPerfilCasal } from "@/lib/perfil-server";
 import { formatarReais } from "@/lib/regras";
 
 /** Painel do casal (Bloco 4), referência v2 tela 02. */
 export default async function PainelPage() {
   const sessao = await exigirSessao("/painel");
-  const visao = await carregarVisaoPainel(sessao.casalId);
+  const [visao, perfil, cestas] = await Promise.all([
+    carregarVisaoPainel(sessao.casalId),
+    carregarPerfilCasal(sessao.casalId),
+    carregarCestasDoMes(sessao),
+  ]);
   const { resumo, meuPagamento } = visao;
-  const primeiroNome = sessao.nome.split(" ")[0];
+  const notificacoes = await carregarNotificacoes(sessao, {
+    meuStatus: resumo.meuStatus,
+    minhaCestaPublicada: cestas.minhaCesta?.status === "PUBLICADA",
+  });
+  const cestaPublicada = cestas.cestas.find(
+    (c) => c.status === "PUBLICADA",
+  );
 
   return (
     <main className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <CabecalhoTela
-          titulo={`Olá, ${primeiroNome.toLowerCase() === "casal" ? "casal" : primeiroNome}`}
+          titulo={saudacaoDoCasal(perfil, sessao.nome)}
           subtitulo={subtituloMes(visao)}
         />
-        <form action={logoutAction}>
+        <div className="flex shrink-0 items-center gap-2">
+          <SinoNotificacoes naoLidas={contarNaoLidas(notificacoes)} />
+          <form action={logoutAction}>
           <button
             type="submit"
             className="min-h-12 rounded-lg border border-line bg-surface px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-accent"
           >
-            Sair
-          </button>
-        </form>
+              Sair
+            </button>
+          </form>
+        </div>
       </div>
 
       {visao.demonstracao ? <AvisoDemonstracao /> : null}
@@ -42,6 +61,29 @@ export default async function PainelPage() {
       <SaldoCard visao={visao} />
 
       <AcoesRapidas />
+
+      {cestaPublicada ? (
+        <Link
+          href={`/painel/lanche/cesta/${cestaPublicada.id}`}
+          className="anim-fade-up flex min-h-12 items-center gap-4 rounded-xl border border-accent/60 bg-amber-50 p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <span aria-hidden className="text-4xl leading-none">🧺</span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-bold text-primary-dark">
+              Cesta de lanche da semana
+            </span>
+            <span className="block truncate text-sm text-muted">
+              {cestaPublicada.ehMinha
+                ? "Publicada pelo seu casal"
+                : `Por ${cestaPublicada.casalNome}`}{" "}
+              · {cestaPublicada.itens.length}{" "}
+              {cestaPublicada.itens.length === 1 ? "item" : "itens"} · toque
+              para ver
+            </span>
+          </span>
+          <span aria-hidden className="font-bold text-primary">›</span>
+        </Link>
+      ) : null}
 
       <Link
         href="/painel/lanche"

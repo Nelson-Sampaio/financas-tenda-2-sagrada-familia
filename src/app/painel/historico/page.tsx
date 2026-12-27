@@ -13,7 +13,7 @@ export default async function HistoricoPage() {
     <main className="space-y-6">
       <CabecalhoTela
         titulo="Histórico"
-        subtitulo="Seus pagamentos, mês a mês"
+        subtitulo="Depósitos: mês de referência, valor e status"
       />
 
       {visao.demonstracao ? <AvisoDemonstracao /> : null}

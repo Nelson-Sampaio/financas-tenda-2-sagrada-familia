@@ -15,6 +15,7 @@ import {
 } from "./admin";
 import { estadoDemo, pagamentoDemoDoCasal } from "./demo-server";
 import { resumirMes, type ResumoMes } from "./painel";
+import { criarNotificacoes } from "./notificacoes-server";
 import {
   VALOR_MENSALIDADE_CENTAVOS,
   confirmarPagamento,
@@ -264,6 +265,13 @@ export async function confirmarPagamentoAdmin(
     if (resultado.count === 0) {
       return { ok: true, mensagem: "Pagamento já estava confirmado. O saldo não mudou de novo." };
     }
+    await criarNotificacoes([{
+      tipo: "PAGAMENTO_CONFIRMADO",
+      titulo: "Pagamento confirmado",
+      texto: "Seu comprovante foi confirmado pelo administrador e entrou no saldo do grupo.",
+      href: "/painel/historico",
+      casalId,
+    }]);
     return { ok: true, mensagem: "Pagamento confirmado! Entrou no saldo do grupo." };
   }
   if (demoDevAtivo()) {
@@ -279,6 +287,13 @@ export async function confirmarPagamentoAdmin(
     pagamento.motivoRecusa = null;
     pagamento.confirmadoEm = agora;
     pagamento.confirmadoPorNome = sessao.nome;
+    await criarNotificacoes([{
+      tipo: "PAGAMENTO_CONFIRMADO",
+      titulo: "Pagamento confirmado",
+      texto: "Seu comprovante foi confirmado pelo administrador e entrou no saldo do grupo.",
+      href: "/painel/historico",
+      casalId,
+    }]);
     return { ok: true, mensagem: "Pagamento confirmado! Entrou no saldo do grupo." };
   }
   return SEM_BANCO;
@@ -314,6 +329,13 @@ export async function recusarPagamentoAdmin(
       where: { id: atual.id },
       data: { status: recusado.status, motivoRecusa: recusado.motivoRecusa },
     });
+    await criarNotificacoes([{
+      tipo: "PAGAMENTO_RECUSADO",
+      titulo: "Comprovante recusado",
+      texto: `Motivo: ${recusado.motivoRecusa}. Envie um novo comprovante.`,
+      href: "/painel/enviar-pix",
+      casalId,
+    }]);
     return { ok: true, mensagem: "Comprovante recusado. O casal vê o motivo e pode reenviar." };
   }
   if (demoDevAtivo()) {
@@ -324,6 +346,13 @@ export async function recusarPagamentoAdmin(
     const recusado = recusarPagamento(pagamento, motivo);
     pagamento.status = recusado.status;
     pagamento.motivoRecusa = recusado.motivoRecusa ?? null;
+    await criarNotificacoes([{
+      tipo: "PAGAMENTO_RECUSADO",
+      titulo: "Comprovante recusado",
+      texto: `Motivo: ${recusado.motivoRecusa}. Envie um novo comprovante.`,
+      href: "/painel/enviar-pix",
+      casalId,
+    }]);
     return { ok: true, mensagem: "Comprovante recusado. O casal vê o motivo e pode reenviar." };
   }
   return SEM_BANCO;

@@ -40,7 +40,7 @@ export function SaldoCard({ visao }: { visao: VisaoPainel }) {
     >
       <div className="flex items-center justify-between bg-primary-dark px-5 py-3 text-sm">
         <span className="font-bold">
-          Tenda 2 · {nomeMesCapitalizado(visao.mes)}
+          Tenda 2 · {nomeMesCapitalizado(visao.mes)} de {visao.ano}
         </span>
         <span>
           {resumo.casaisConfirmados}/{resumo.casaisAtivos} casais
@@ -51,10 +51,22 @@ export function SaldoCard({ visao }: { visao: VisaoPainel }) {
         <p className="mt-1 text-4xl font-bold tracking-tight">
           {formatarReais(resumo.saldoCentavos)}
         </p>
-        <p className="mt-2 text-sm text-white/85">
-          Arrecadado {formatarReais(resumo.arrecadadoCentavos)} · Despesas −
-          {formatarReais(resumo.despesasCentavos)}
-        </p>
+        <div className="mt-4 grid grid-cols-3 gap-3 text-sm">
+          <div>
+            <p className="text-white/70">Arrecadado</p>
+            <p className="font-bold">{formatarReais(resumo.arrecadadoCentavos)}</p>
+          </div>
+          <div>
+            <p className="text-white/70">Gastos</p>
+            <p className="font-bold">−{formatarReais(resumo.despesasCentavos)}</p>
+          </div>
+          <div>
+            <p className="text-white/70">Casais pagos</p>
+            <p className="font-bold">
+              {resumo.casaisConfirmados}/{resumo.casaisAtivos}
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );

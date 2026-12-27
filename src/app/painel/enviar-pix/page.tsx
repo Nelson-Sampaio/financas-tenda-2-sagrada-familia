@@ -8,7 +8,7 @@ import {
 import { exigirSessao } from "@/lib/auth-server";
 import { carregarEstadoEnvio } from "@/lib/comprovante-server";
 import { nomeMes } from "@/lib/painel";
-import { formatarReais, VALOR_MENSALIDADE_CENTAVOS } from "@/lib/regras";
+
 
 /** Envio do comprovante Pix (Bloco 5), referência v2 tela 03. */
 export default async function EnviarPixPage() {
@@ -25,19 +25,6 @@ export default async function EnviarPixPage() {
       />
 
       {estado.demonstracao ? <AvisoDemonstracao /> : null}
-
-      <section
-        aria-label="Valor do mês"
-        className="rounded-xl bg-primary px-5 py-5 text-white shadow-lg shadow-primary/20"
-      >
-        <p className="text-sm text-white/80">Valor fixo do mês</p>
-        <p className="mt-1 text-4xl font-bold tracking-tight">
-          {formatarReais(VALOR_MENSALIDADE_CENTAVOS)}
-        </p>
-        <p className="mt-2 text-sm text-white/85">
-          Sem digitar valor: menos erro.
-        </p>
-      </section>
 
       {estado.semCasal ? (
         <section className="rounded-xl border border-line bg-surface p-6">
@@ -96,12 +83,16 @@ export default async function EnviarPixPage() {
                 </p>
               ) : null}
               {estado.status === "RECUSADO" ? (
-                <p className="mt-2 text-sm text-red-800">
-                  Seu comprovante foi recusado
-                  {estado.motivoRecusa ? `: ${estado.motivoRecusa}` : "."}{" "}
-                  Envie um novo comprovante para voltar a aguardar
-                  confirmação.
-                </p>
+                <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
+                  <p className="font-bold text-red-900">Comprovante recusado</p>
+                  <p className="mt-1 text-sm text-red-900">
+                    {estado.motivoRecusa
+                      ? `Motivo do administrador: ${estado.motivoRecusa}`
+                      : "O administrador recusou este comprovante."}{" "}
+                    Envie um novo comprovante abaixo para voltar a aguardar
+                    confirmação. O valor recusado não entrou no saldo.
+                  </p>
+                </div>
               ) : null}
               {estado.status === "PENDENTE" ? (
                 <p className="mt-2 text-sm text-muted">
@@ -121,7 +112,11 @@ export default async function EnviarPixPage() {
             </section>
           ) : null}
 
-          <EnviarComprovanteForm jaEnviou={estado.status === "AGUARDANDO"} />
+          <EnviarComprovanteForm
+            jaEnviou={estado.status === "AGUARDANDO"}
+            valorDefinidoCentavos={estado.valorDefinidoCentavos}
+            mesNome={mes}
+          />
 
           <p className="text-sm leading-relaxed text-muted">
             Ao enviar, seu status vira aguardando confirmação. Você pode

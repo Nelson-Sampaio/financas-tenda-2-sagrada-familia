@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { exigirSessao } from "@/lib/auth-server";
+import { reaisParaCentavos } from "@/lib/admin";
 import { enviarComprovanteDoCasal } from "@/lib/comprovante-server";
 
 export interface EstadoFormularioEnvio {
@@ -25,7 +26,8 @@ export async function enviarComprovanteAction(
   }
 
   const bytes = new Uint8Array(await arquivo.arrayBuffer());
-  const resultado = await enviarComprovanteDoCasal(sessao, bytes);
+  const valorDigitado = reaisParaCentavos(String(formData.get("valor") ?? ""));
+  const resultado = await enviarComprovanteDoCasal(sessao, bytes, valorDigitado);
   if (!resultado.ok) {
     return { ok: false, mensagem: resultado.erro };
   }

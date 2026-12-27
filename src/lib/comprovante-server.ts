@@ -17,6 +17,8 @@ import { estadoDemo, pagamentoDemoDoCasal } from "./demo-server";
 import type { Sessao } from "./auth";
 import {
   MIME_COMPROVANTE,
+  compararValorPix,
+  mensagemValorPix,
   nomeSeguroComprovante,
   referenciaComprovanteValida,
   tipoDaReferencia,
@@ -25,6 +27,7 @@ import {
 import {
   VALOR_MENSALIDADE_CENTAVOS,
   enviarComprovante,
+  formatarReais,
   podeAcessarPagamento,
   type StatusPagamento,
 } from "./regras";
@@ -54,6 +57,8 @@ function donoDemoDaReferencia(ref: string): string | null {
 /* ---------------- Estado atual para a tela ---------------- */
 
 export interface EstadoEnvio {
+  /** valor definido pelo admin para o mês (v2: input confere com ele) */
+  valorDefinidoCentavos: number;
   status: StatusPagamento | null;
   motivoRecusa: string | null;
   /** referência do comprovante atual, se houver arquivo de verdade */
@@ -68,6 +73,7 @@ export async function carregarEstadoEnvio(
 ): Promise<EstadoEnvio> {
   if (!sessao.casalId) {
     return {
+      valorDefinidoCentavos: VALOR_MENSALIDADE_CENTAVOS,
       status: null,
       motivoRecusa: null,
       comprovanteRef: null,
@@ -78,13 +84,22 @@ export async function carregarEstadoEnvio(
   if (process.env.DATABASE_URL) {
     const { prisma } = await import("./prisma");
     const agora = new Date();
-    const pagamento = await prisma.pagamento.findFirst({
-      where: {
-        casalId: sessao.casalId,
-        mensalidade: { ano: agora.getFullYear(), mes: agora.getMonth() + 1 },
-      },
-    });
+    const [pagamento, mensalidade] = await Promise.all([
+      prisma.pagamento.findFirst({
+        where: {
+          casalId: sessao.casalId,
+          mensalidade: { ano: agora.getFullYear(), mes: agora.getMonth() + 1 },
+        },
+      }),
+      prisma.mensalidade.findUnique({
+        where: {
+          ano_mes: { ano: agora.getFullYear(), mes: agora.getMonth() + 1 },
+        },
+      }),
+    ]);
     return {
+      valorDefinidoCentavos:
+        mensalidade?.valorCentavos ?? VALOR_MENSALIDADE_CENTAVOS,
       status: pagamento?.status ?? "PENDENTE",
       motivoRecusa: pagamento?.motivoRecusa ?? null,
       comprovanteRef:
@@ -98,9 +113,15 @@ export async function carregarEstadoEnvio(
   }
   if (demoDevAtivo()) {
     const estado = estadoDemoComprovante(sessao.casalId);
-    return { ...estado, demonstracao: true, semCasal: false };
+    return {
+      ...estado,
+      valorDefinidoCentavos: VALOR_MENSALIDADE_CENTAVOS,
+      demonstracao: true,
+      semCasal: false,
+    };
   }
   return {
+    valorDefinidoCentavos: VALOR_MENSALIDADE_CENTAVOS,
     status: "PENDENTE",
     motivoRecusa: null,
     comprovanteRef: null,
@@ -118,6 +139,7 @@ export type ResultadoEnvio =
 export async function enviarComprovanteDoCasal(
   sessao: Sessao,
   bytes: Uint8Array,
+  valorDigitadoCentavos: number | null = VALOR_MENSALIDADE_CENTAVOS,
 ): Promise<ResultadoEnvio> {
   if (!sessao.casalId) {
     return {
@@ -128,6 +150,21 @@ export async function enviarComprovanteDoCasal(
 
   const validacao = validarComprovante(bytes);
   if (!validacao.ok) return { ok: false, erro: validacao.erro };
+
+  // v2: input de valor com alerta acima/abaixo; só aceita o definido.
+  const comparacao = compararValorPix(
+    valorDigitadoCentavos,
+    VALOR_MENSALIDADE_CENTAVOS,
+  );
+  if (!process.env.DATABASE_URL && comparacao !== "IGUAL") {
+    return {
+      ok: false,
+      erro: mensagemValorPix(
+        comparacao,
+        formatarReais(VALOR_MENSALIDADE_CENTAVOS),
+      ),
+    };
+  }
 
   const agora = new Date();
   const ano = agora.getFullYear();
@@ -140,6 +177,19 @@ export async function enviarComprovanteDoCasal(
       update: {},
       create: { ano, mes, valorCentavos: VALOR_MENSALIDADE_CENTAVOS },
     });
+    const comparacaoBanco = compararValorPix(
+      valorDigitadoCentavos,
+      mensalidade.valorCentavos,
+    );
+    if (comparacaoBanco !== "IGUAL") {
+      return {
+        ok: false,
+        erro: mensagemValorPix(
+          comparacaoBanco,
+          formatarReais(mensalidade.valorCentavos),
+        ),
+      };
+    }
     const atual = await prisma.pagamento.upsert({
       where: {
         casalId_mensalidadeId: {
