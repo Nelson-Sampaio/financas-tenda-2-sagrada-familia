@@ -10,6 +10,19 @@ import type { PagamentoAdmin, VisaoAdmin } from "@/lib/admin-server";
 import { formatarData, nomeMes, nomeMesCapitalizado } from "@/lib/painel";
 import { formatarReais } from "@/lib/regras";
 import { StatusBadge } from "./painel-ui";
+import {
+  IconeAlerta,
+  IconeArquivo,
+  IconeCalendario,
+  IconeCasais,
+  IconeCheck,
+  IconeConfirmar,
+  IconeExcluir,
+  IconeReativarCasal,
+  IconeRemoverCasal,
+  IconeSaldo,
+  IconeTendencia,
+} from "./icones";
 
 export function FeedbackAdmin({
   msg,
@@ -22,9 +35,10 @@ export function FeedbackAdmin({
     return (
       <p
         role="status"
-        className="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
+        className="flex gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
       >
-        {msg}
+        <IconeConfirmar tamanho={20} className="mt-0.5 shrink-0" />
+        <span>{msg}</span>
       </p>
     );
   }
@@ -32,9 +46,10 @@ export function FeedbackAdmin({
     return (
       <p
         role="alert"
-        className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+        className="flex gap-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
       >
-        {erro}
+        <IconeAlerta tamanho={20} className="mt-0.5 shrink-0" />
+        <span>{erro}</span>
       </p>
     );
   }
@@ -52,10 +67,12 @@ export function CardsMesAnoAdmin({ visao }: { visao: VisaoAdmin }) {
         className="overflow-hidden rounded-xl bg-primary text-white shadow-lg shadow-primary/20"
       >
         <div className="flex items-center justify-between bg-primary-dark px-5 py-3 text-sm">
-          <span className="font-bold">
+          <span className="inline-flex items-center gap-1.5 font-bold">
+            <IconeCalendario tamanho={18} />
             Card do Mês · {nomeMesCapitalizado(visao.mes)} de {visao.ano}
           </span>
-          <span>
+          <span className="inline-flex items-center gap-1.5">
+            <IconeCasais tamanho={18} />
             {contadores.pagos}/{contadores.ativos} casais
           </span>
         </div>
@@ -76,7 +93,8 @@ export function CardsMesAnoAdmin({ visao }: { visao: VisaoAdmin }) {
         aria-label="Card do ano"
         className="rounded-xl border border-line bg-surface p-5"
       >
-        <p className="text-sm font-bold uppercase tracking-wide text-muted">
+        <p className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide text-muted">
+          <IconeTendencia tamanho={18} className="text-primary" />
           Card do Ano · {resumoAno.ano}
         </p>
         <p className="mt-1 text-3xl font-bold tracking-tight">
@@ -101,10 +119,12 @@ export function ResumoAdmin({ visao }: { visao: VisaoAdmin }) {
       className="overflow-hidden rounded-xl bg-primary text-white shadow-lg shadow-primary/20"
     >
       <div className="flex items-center justify-between bg-primary-dark px-5 py-3 text-sm">
-        <span className="font-bold">
+        <span className="inline-flex items-center gap-1.5 font-bold">
+          <IconeSaldo tamanho={18} />
           Tenda 2 · {nomeMesCapitalizado(visao.mes)}
         </span>
-        <span>
+        <span className="inline-flex items-center gap-1.5">
+          <IconeCasais tamanho={18} />
           {contadores.pagos}/{contadores.ativos} casais
         </span>
       </div>
@@ -152,9 +172,9 @@ export function CardAguardando({ item }: { item: PagamentoAdmin }) {
             <Link
               href={`/api/comprovante/${item.comprovanteRef}`}
               target="_blank"
-              className="mt-1 inline-block min-h-12 py-2 text-sm font-bold text-primary underline focus-visible:outline-2 focus-visible:outline-accent"
+              className="mt-1 inline-flex min-h-12 items-center gap-1.5 py-2 text-sm font-bold text-primary underline focus-visible:outline-2 focus-visible:outline-accent"
             >
-              Ver comprovante
+              <IconeArquivo tamanho={18} /> Ver comprovante
             </Link>
           ) : (
             <p className="mt-1 text-sm text-muted">
@@ -168,14 +188,14 @@ export function CardAguardando({ item }: { item: PagamentoAdmin }) {
           <input type="hidden" name="casalId" value={item.casalId} />
           <button
             type="submit"
-            className="min-h-12 rounded-full bg-primary px-5 font-bold text-white transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 font-bold text-white transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            ✓ Confirmar
+            <IconeCheck tamanho={20} /> Confirmar
           </button>
         </form>
         <details className="group">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center rounded-full border border-red-300 px-5 font-bold text-red-700 focus-visible:outline-2 focus-visible:outline-accent">
-            Recusar
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-full border border-red-300 px-5 font-bold text-red-700 focus-visible:outline-2 focus-visible:outline-accent">
+            <IconeExcluir tamanho={20} /> Recusar
           </summary>
           <form
             action={recusarAction}
@@ -213,11 +233,8 @@ export function CardAguardando({ item }: { item: PagamentoAdmin }) {
 export function TudoConfirmado({ visao }: { visao: VisaoAdmin }) {
   return (
     <section className="py-6 text-center">
-      <span
-        aria-hidden
-        className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-primary/10 text-5xl font-bold text-primary"
-      >
-        ✓
+      <span className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <IconeConfirmar tamanho={64} />
       </span>
       <h2 className="mt-6 text-2xl font-bold">Nenhum comprovante aguardando</h2>
       <p className="mx-auto mt-2 max-w-xs text-muted">
@@ -227,9 +244,9 @@ export function TudoConfirmado({ visao }: { visao: VisaoAdmin }) {
       </p>
       <Link
         href="/admin/casais"
-        className="mt-6 flex min-h-12 items-center justify-center rounded-xl bg-primary px-5 font-bold text-white transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 font-bold text-white transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        Ver casais do mês
+        <IconeCasais tamanho={22} /> Ver casais do mês
       </Link>
     </section>
   );
@@ -267,8 +284,8 @@ export function LinhaCasalAdmin({ item }: { item: PagamentoAdmin }) {
      </div>
       {item.casalAtivo ? (
         <details className="mt-2">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center font-bold text-red-700 focus-visible:outline-2 focus-visible:outline-accent">
-            Remover casal
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 font-bold text-red-700 focus-visible:outline-2 focus-visible:outline-accent">
+            <IconeRemoverCasal tamanho={20} /> Remover casal
           </summary>
           <form
             action={removerCasalAction}
@@ -293,9 +310,9 @@ export function LinhaCasalAdmin({ item }: { item: PagamentoAdmin }) {
           <input type="hidden" name="casalId" value={item.casalId} />
           <button
             type="submit"
-            className="min-h-12 font-bold text-primary underline focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex min-h-12 items-center gap-2 font-bold text-primary underline focus-visible:outline-2 focus-visible:outline-accent"
           >
-            Reativar casal no grupo
+            <IconeReativarCasal tamanho={20} /> Reativar casal no grupo
           </button>
         </form>
       )}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IconeSino } from "./icones";
 
 /** Sino no canto superior direito (v2), para todos os usuários. */
 export function SinoNotificacoes({ naoLidas }: { naoLidas: number }) {
@@ -10,9 +11,9 @@ export function SinoNotificacoes({ naoLidas }: { naoLidas: number }) {
           ? `Notificações, ${naoLidas} não lidas`
           : "Notificações"
       }
-      className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-xl focus-visible:outline-2 focus-visible:outline-accent"
+      className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-primary focus-visible:outline-2 focus-visible:outline-accent"
     >
-      <span aria-hidden>🔔</span>
+      <IconeSino tamanho={26} />
       {naoLidas > 0 ? (
         <span
           aria-hidden

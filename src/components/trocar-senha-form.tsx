@@ -5,6 +5,7 @@ import {
   trocarSenhaAction,
   type EstadoTrocaSenha,
 } from "@/app/trocar-senha/actions";
+import { IconeAlerta, IconeSenha } from "./icones";
 // Espelha TAMANHO_MINIMO_SENHA de src/lib/auth.ts (server).
 
 const ESTADO_INICIAL: EstadoTrocaSenha = { ok: null, mensagem: null };
@@ -78,17 +79,19 @@ export function TrocarSenhaForm({ emailInicial = "" }: { emailInicial?: string }
         {estado.mensagem ? (
           <p
             role="alert"
-            className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+            className="flex gap-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
           >
-            {estado.mensagem}
+            <IconeAlerta tamanho={20} className="mt-0.5 shrink-0" />
+            <span>{estado.mensagem}</span>
           </p>
         ) : null}
       </div>
       <button
         type="submit"
         disabled={enviando}
-        className="min-h-14 w-full rounded-lg bg-primary text-base font-bold text-white transition hover:bg-primary-dark disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="flex min-h-14 w-full items-center justify-center gap-2 rounded-lg bg-primary text-base font-bold text-white transition hover:bg-primary-dark disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
+        <IconeSenha tamanho={22} />
         {enviando ? "Trocando…" : "Trocar senha"}
       </button>
     </form>

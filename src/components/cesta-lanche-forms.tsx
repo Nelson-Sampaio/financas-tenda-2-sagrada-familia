@@ -9,6 +9,16 @@ import {
   type EstadoFormularioLanche,
 } from "@/app/painel/lanche/actions";
 import { LIMITE_TEXTO_LANCHE } from "@/lib/lanche";
+import {
+  IconeAdicionar,
+  IconeAlergia,
+  IconeCesta,
+  IconeConfirmar,
+  IconeAlerta,
+  IconeEnviar,
+  IconeExcluir,
+  IconeVoltar,
+} from "./icones";
 
 const ESTADO_INICIAL: EstadoFormularioLanche = { ok: null, mensagem: null };
 
@@ -20,11 +30,16 @@ function Mensagem({ estado }: { estado: EstadoFormularioLanche }) {
           role={estado.ok ? "status" : "alert"}
           className={
             estado.ok
-              ? "rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
-              : "rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+              ? "flex gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
+              : "flex gap-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
           }
         >
-          {estado.mensagem}
+          {estado.ok ? (
+            <IconeConfirmar tamanho={20} className="mt-0.5 shrink-0" />
+          ) : (
+            <IconeAlerta tamanho={20} className="mt-0.5 shrink-0" />
+          )}
+          <span>{estado.mensagem}</span>
         </p>
       ) : null}
     </div>
@@ -61,15 +76,15 @@ export function AdicionarItensCategoriaForm({
         <div className="grid grid-cols-2 gap-3">
           <Link
             href="/painel/lanche"
-            className="flex min-h-12 items-center justify-center rounded-lg bg-primary px-4 text-center font-bold text-white focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-center font-bold text-white focus-visible:outline-2 focus-visible:outline-accent"
           >
-            Voltar às categorias
+            <IconeVoltar tamanho={20} /> Voltar às categorias
           </Link>
           <Link
             href="/painel/lanche"
-            className="flex min-h-12 items-center justify-center rounded-lg border border-line bg-surface px-4 text-center font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 text-center font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
           >
-            Ver minha cesta
+            <IconeCesta tamanho={20} /> Ver minha cesta
           </Link>
         </div>
       </div>
@@ -106,9 +121,9 @@ export function AdicionarItensCategoriaForm({
             type="button"
             onClick={adicionarItem}
             disabled={!texto.trim()}
-            className="min-h-14 shrink-0 rounded-lg border border-primary bg-surface px-5 font-bold text-primary disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex min-h-14 shrink-0 items-center gap-1.5 rounded-lg border border-primary bg-surface px-5 font-bold text-primary disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent"
           >
-            Adicionar
+            <IconeAdicionar tamanho={20} /> Adicionar
           </button>
         </div>
       </div>
@@ -129,9 +144,9 @@ export function AdicionarItensCategoriaForm({
                     setItens((atuais) => atuais.filter((_, j) => j !== i))
                   }
                   aria-label={`Remover ${item} da lista`}
-                  className="min-h-12 shrink-0 px-2 font-bold text-red-700 focus-visible:outline-2 focus-visible:outline-accent"
+                  className="flex min-h-12 shrink-0 items-center gap-1 px-2 font-bold text-red-700 focus-visible:outline-2 focus-visible:outline-accent"
                 >
-                  Remover
+                  <IconeExcluir tamanho={18} /> Remover
                 </button>
               </li>
             ))}
@@ -148,8 +163,9 @@ export function AdicionarItensCategoriaForm({
       <button
         type="submit"
         disabled={salvando || itens.length === 0}
-        className="flex min-h-14 w-full items-center justify-center rounded-full bg-primary px-4 text-base font-bold text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-base font-bold text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
+        <IconeCesta tamanho={22} />
         {salvando ? "Adicionando…" : "Adicionar a Cesta"}
       </button>
     </form>
@@ -167,8 +183,9 @@ export function PublicarCestaForm() {
       <button
         type="submit"
         disabled={publicando}
-        className="flex min-h-14 w-full items-center justify-center rounded-full bg-accent px-4 text-base font-bold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 text-base font-bold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
+        <IconeEnviar tamanho={22} />
         {publicando ? "Publicando…" : "Publicar Cesta de Lanche"}
       </button>
     </form>
@@ -183,7 +200,8 @@ export function AvisarAlergiaForm({ cestaId }: { cestaId: string }) {
   return (
     <form action={acao} className="space-y-3">
       <input type="hidden" name="cestaId" value={cestaId} />
-      <label htmlFor="alergia-texto" className="block font-bold">
+      <label htmlFor="alergia-texto" className="flex items-center gap-2 font-bold">
+        <IconeAlergia tamanho={22} className="text-accent" />
         Avisar sobre alergia dos filhos
       </label>
       <textarea
@@ -199,8 +217,9 @@ export function AvisarAlergiaForm({ cestaId }: { cestaId: string }) {
       <button
         type="submit"
         disabled={enviando}
-        className="flex min-h-12 w-full items-center justify-center rounded-full border border-accent bg-amber-50 px-4 font-bold text-amber-900 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-accent"
+        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-accent bg-amber-50 px-4 font-bold text-amber-900 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-accent"
       >
+        <IconeEnviar tamanho={20} />
         {enviando ? "Enviando…" : "Enviar aviso ao casal responsável"}
       </button>
     </form>

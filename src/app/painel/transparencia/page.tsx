@@ -4,6 +4,17 @@ import {
   CabecalhoTela,
   SaldoCard,
 } from "@/components/painel-ui";
+import {
+  IconeAnterior,
+  IconeArrecadado,
+  IconeCalendario,
+  IconeCasais,
+  IconeCuidar,
+  IconeDespesas,
+  IconeProximo,
+  IconeSaldo,
+  IconeTendencia,
+} from "@/components/icones";
 import { exigirSessao } from "@/lib/auth-server";
 import {
   formatarData,
@@ -90,11 +101,13 @@ export default async function TransparenciaPage({
 
   const cartoes = [
     {
+      Icone: IconeArrecadado,
       rotulo: "Arrecadado",
       valor: formatarReais(resumo.arrecadadoCentavos),
       detalhe: `${resumo.casaisConfirmados} confirmados`,
     },
     {
+      Icone: IconeDespesas,
       rotulo: "Despesas",
       valor: formatarReais(resumo.despesasCentavos),
       detalhe:
@@ -103,11 +116,13 @@ export default async function TransparenciaPage({
           : "nenhuma neste mês",
     },
     {
+      Icone: IconeCasais,
       rotulo: "Casais",
       valor: `${resumo.casaisConfirmados}/${resumo.casaisAtivos}`,
       detalhe: "pagaram",
     },
     {
+      Icone: IconeSaldo,
       rotulo: "A receber",
       valor: formatarReais(resumo.aReceberCentavos),
       detalhe: `${resumo.casaisNaoConfirmados} não confirmados`,
@@ -132,13 +147,13 @@ export default async function TransparenciaPage({
             <Link
               href={linkMes(anterior)}
               aria-label={`Mês anterior: ${nomeMes(anterior.mes)} de ${anterior.ano}`}
-              className="flex h-12 w-12 items-center justify-center rounded-full text-2xl font-bold focus-visible:outline-2 focus-visible:outline-accent"
+              className="flex h-12 w-12 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-accent"
             >
-              ←
+              <IconeAnterior tamanho={26} />
             </Link>
           ) : (
-            <span aria-hidden className="flex h-12 w-12 items-center justify-center text-2xl opacity-30">
-              ←
+            <span aria-hidden className="flex h-12 w-12 items-center justify-center opacity-30">
+              <IconeAnterior tamanho={26} />
             </span>
           )}
           <span className="font-bold">
@@ -150,13 +165,13 @@ export default async function TransparenciaPage({
             <Link
               href={linkMes(proximo)}
               aria-label={`Próximo mês fechado: ${nomeMes(proximo.mes)} de ${proximo.ano}`}
-              className="flex h-12 w-12 items-center justify-center rounded-full text-2xl font-bold focus-visible:outline-2 focus-visible:outline-accent"
+              className="flex h-12 w-12 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-accent"
             >
-              →
+              <IconeProximo tamanho={26} />
             </Link>
           ) : (
-            <span aria-hidden className="flex h-12 w-12 items-center justify-center text-2xl opacity-30">
-              →
+            <span aria-hidden className="flex h-12 w-12 items-center justify-center opacity-30">
+              <IconeProximo tamanho={26} />
             </span>
           )}
         </div>
@@ -201,7 +216,8 @@ export default async function TransparenciaPage({
       </section>
 
       <section aria-label="Mês atual">
-        <h2 className="mb-3 text-xl font-bold">
+        <h2 className="mb-3 flex items-center gap-2 text-xl font-bold">
+          <IconeCalendario tamanho={24} className="text-primary" />
           Mês atual · {nomeMesCapitalizado(visao.mes)} de {visao.ano}
         </h2>
         <SaldoCard visao={visao} />
@@ -213,7 +229,8 @@ export default async function TransparenciaPage({
             key={cartao.rotulo}
             className="rounded-xl border border-line bg-surface p-4"
           >
-            <p className="text-xs font-bold uppercase tracking-wide text-muted">
+            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-muted">
+              <cartao.Icone tamanho={18} className="text-primary" />
               {cartao.rotulo}
             </p>
             <p className="mt-1 text-2xl font-bold">{cartao.valor}</p>
@@ -226,7 +243,10 @@ export default async function TransparenciaPage({
         aria-label={`Acúmulo do ano de ${barras.ano}`}
         className="space-y-4 rounded-xl border border-line bg-surface p-5"
       >
-        <h2 className="text-xl font-bold">Acúmulo de {barras.ano}</h2>
+        <h2 className="flex items-center gap-2 text-xl font-bold">
+          <IconeTendencia tamanho={24} className="text-primary" /> Acúmulo
+          de {barras.ano}
+        </h2>
         <Barra
           rotulo="Arrecadação esperada no ano"
           valorCentavos={barras.esperadoCentavos}
@@ -252,7 +272,11 @@ export default async function TransparenciaPage({
       </section>
 
       <section aria-labelledby="despesas-do-grupo">
-        <h2 id="despesas-do-grupo" className="text-xl font-bold">
+        <h2
+          id="despesas-do-grupo"
+          className="flex items-center gap-2 text-xl font-bold"
+        >
+          <IconeCuidar tamanho={24} className="text-primary" />
           Despesas do grupo neste mês
         </h2>
         {visao.despesas.length > 0 ? (

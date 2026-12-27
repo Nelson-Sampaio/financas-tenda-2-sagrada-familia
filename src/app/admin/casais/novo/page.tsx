@@ -2,6 +2,10 @@ import Link from "next/link";
 import { cadastrarCasalAction } from "@/app/admin/actions";
 import { FeedbackAdmin } from "@/components/admin-ui";
 import { AvisoDemonstracao, CabecalhoTela } from "@/components/painel-ui";
+import {
+  IconeCadastrarCasal,
+  IconeVoltar,
+} from "@/components/icones";
 import { demoDevAtivo, exigirSessao } from "@/lib/auth-server";
 import { nomeMes } from "@/lib/painel";
 
@@ -78,9 +82,9 @@ export default async function NovoCasalPage({
         </label>
         <button
           type="submit"
-          className="min-h-12 w-full rounded-xl bg-primary px-5 font-bold text-white transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-bold text-white transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          Salvar casal
+          <IconeCadastrarCasal tamanho={22} /> Salvar casal
         </button>
       </form>
 
@@ -90,9 +94,9 @@ export default async function NovoCasalPage({
       </p>
       <Link
         href="/admin/casais"
-        className="inline-block min-h-12 py-3 font-bold text-primary underline focus-visible:outline-2 focus-visible:outline-accent"
+        className="inline-flex min-h-12 items-center gap-2 py-3 font-bold text-primary underline focus-visible:outline-2 focus-visible:outline-accent"
       >
-        ← Voltar para casais do mês
+        <IconeVoltar tamanho={20} /> Voltar para casais do mês
       </Link>
     </main>
   );

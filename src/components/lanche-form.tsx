@@ -7,6 +7,12 @@ import {
   type EstadoFormularioLanche,
 } from "@/app/painel/lanche/actions";
 import { LIMITE_TEXTO_LANCHE } from "@/lib/lanche";
+import {
+  IconeAlerta,
+  IconeCesta,
+  IconeConfirmar,
+  IconeExcluir,
+} from "./icones";
 
 const ESTADO_INICIAL: EstadoFormularioLanche = { ok: null, mensagem: null };
 
@@ -18,11 +24,16 @@ function Mensagem({ estado }: { estado: EstadoFormularioLanche }) {
           role={estado.ok ? "status" : "alert"}
           className={
             estado.ok
-              ? "rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
-              : "rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+              ? "flex gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
+              : "flex gap-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
           }
         >
-          {estado.mensagem}
+          {estado.ok ? (
+            <IconeConfirmar tamanho={20} className="mt-0.5 shrink-0" />
+          ) : (
+            <IconeAlerta tamanho={20} className="mt-0.5 shrink-0" />
+          )}
+          <span>{estado.mensagem}</span>
         </p>
       ) : null}
     </div>
@@ -58,8 +69,9 @@ export function LancheForm({ anotacaoAtual }: { anotacaoAtual: string | null }) 
         <button
           type="submit"
           disabled={salvando}
-          className="flex min-h-14 w-full items-center justify-center rounded-full bg-primary px-4 text-base font-bold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-base font-bold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
+          <IconeCesta tamanho={22} />
           {salvando
             ? "Anotando…"
             : anotacaoAtual
@@ -74,8 +86,9 @@ export function LancheForm({ anotacaoAtual }: { anotacaoAtual: string | null }) 
           <button
             type="submit"
             disabled={apagando}
-            className="flex min-h-12 w-full items-center justify-center rounded-full border border-line bg-surface px-4 text-sm font-bold text-red-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-bold text-red-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
+            <IconeExcluir tamanho={20} />
             {apagando ? "Apagando…" : "Apagar minha anotação"}
           </button>
         </form>

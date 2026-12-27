@@ -12,12 +12,12 @@ export const AVISO_LANCHE =
   "O lanche é combinado por fora e não entra no valor do grupo. O arrecadado é só para a babá e necessidades de todos.";
 
 export const CATEGORIAS_LANCHE = [
-  { rotulo: "Salgados", icone: "🥐", fundo: "bg-orange-100" },
-  { rotulo: "Doces", icone: "🍰", fundo: "bg-pink-100" },
-  { rotulo: "Frutas", icone: "🍒", fundo: "bg-emerald-100" },
-  { rotulo: "Bebidas", icone: "🧃", fundo: "bg-sky-100" },
-  { rotulo: "Pães", icone: "🍞", fundo: "bg-amber-100" },
-  { rotulo: "Saudável", icone: "🥗", fundo: "bg-lime-100" },
+  { rotulo: "Salgados", fundo: "bg-orange-100" },
+  { rotulo: "Doces", fundo: "bg-pink-100" },
+  { rotulo: "Frutas", fundo: "bg-emerald-100" },
+  { rotulo: "Bebidas", fundo: "bg-sky-100" },
+  { rotulo: "Pães", fundo: "bg-amber-100" },
+  { rotulo: "Saudável", fundo: "bg-lime-100" },
 ] as const;
 
 export type ResultadoTextoLanche =
@@ -179,7 +179,6 @@ export function podeVerAlergias(
 export function agruparItensPorCategoria(itens: ItemCestaLike[]) {
   return CATEGORIAS_LANCHE.map((categoria) => ({
     categoria: categoria.rotulo,
-    icone: categoria.icone,
     itens: itens.filter((i) => i.categoria === categoria.rotulo),
   })).filter((grupo) => grupo.itens.length > 0);
 }

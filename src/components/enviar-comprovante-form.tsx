@@ -9,6 +9,16 @@ import {
 import { reaisParaCentavos } from "@/lib/admin";
 import { compararValorPix, mensagemValorPix } from "@/lib/comprovante";
 import { formatarReais } from "@/lib/regras";
+import {
+  IconeAlerta,
+  IconeArquivo,
+  IconeConfirmar,
+  IconeHistorico,
+  IconeInicio,
+  IconePix,
+  IconeUpload,
+  IconeVoltar,
+} from "./icones";
 
 const ESTADO_INICIAL: EstadoFormularioEnvio = { ok: null, mensagem: null };
 
@@ -45,11 +55,8 @@ export function EnviarComprovanteForm({
         aria-label="Comprovante enviado"
         className="anim-fade-up rounded-xl border border-emerald-300 bg-emerald-50 p-6 text-center"
       >
-        <span
-          aria-hidden
-          className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100 text-4xl font-bold text-emerald-800"
-        >
-          ✓
+        <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100 text-emerald-800">
+          <IconeConfirmar tamanho={48} />
         </span>
         <h2 className="mt-4 text-2xl font-bold text-emerald-900">
           Comprovante enviado
@@ -60,15 +67,15 @@ export function EnviarComprovanteForm({
         <div className="mt-5 grid grid-cols-2 gap-3">
           <Link
             href="/painel"
-            className="flex min-h-12 items-center justify-center rounded-lg bg-primary px-4 font-bold text-white focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-4 font-bold text-white focus-visible:outline-2 focus-visible:outline-accent"
           >
-            Voltar ao painel
+            <IconeInicio tamanho={20} /> Voltar ao painel
           </Link>
           <Link
             href="/painel/historico"
-            className="flex min-h-12 items-center justify-center rounded-lg border border-line bg-surface px-4 font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
           >
-            Ver histórico
+            <IconeHistorico tamanho={20} /> Ver histórico
           </Link>
         </div>
       </section>
@@ -122,8 +129,8 @@ export function EnviarComprovanteForm({
           htmlFor="comprovante"
           className="flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line bg-surface px-6 py-8 text-center focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
         >
-          <span aria-hidden className="text-3xl font-bold text-primary">
-            ↑
+          <span className="text-primary">
+            <IconeUpload tamanho={36} />
           </span>
           <span className="font-bold">
             {nomeArquivo ?? "Toque para anexar imagem ou PDF"}
@@ -147,9 +154,9 @@ export function EnviarComprovanteForm({
           type="button"
           disabled={!podeRevisar}
           onClick={() => setRevisando(true)}
-          className="flex min-h-14 w-full items-center justify-center rounded-lg bg-primary px-4 text-base font-bold text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-base font-bold text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          Revisar comprovante
+          <IconeArquivo tamanho={22} /> Revisar comprovante
         </button>
         {!podeRevisar ? (
           <p className="text-center text-xs text-muted">
@@ -163,7 +170,10 @@ export function EnviarComprovanteForm({
           aria-label="Revisar comprovante"
           className="anim-fade-up space-y-4 rounded-xl border border-line bg-surface p-5"
         >
-          <h2 className="text-xl font-bold">Revisar comprovante</h2>
+          <h2 className="flex items-center gap-2 text-xl font-bold">
+            <IconePix tamanho={24} className="text-primary" /> Revisar
+            comprovante
+          </h2>
           <dl className="space-y-3 text-sm">
             <div className="flex justify-between gap-4">
               <dt className="text-muted">Mês de referência</dt>
@@ -191,15 +201,16 @@ export function EnviarComprovanteForm({
             <button
               type="button"
               onClick={() => setRevisando(false)}
-              className="min-h-12 rounded-lg border border-line bg-surface px-4 font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
             >
-              Voltar e corrigir
+              <IconeVoltar tamanho={20} /> Voltar e corrigir
             </button>
             <button
               type="submit"
               disabled={enviando}
-              className="min-h-12 rounded-lg bg-primary px-4 font-bold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-4 font-bold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
+              <IconePix tamanho={20} />
               {enviando
                 ? "Enviando…"
                 : jaEnviou
@@ -214,9 +225,10 @@ export function EnviarComprovanteForm({
         {estado.mensagem && !estado.ok ? (
           <p
             role="alert"
-            className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+            className="flex gap-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
           >
-            {estado.mensagem}
+            <IconeAlerta tamanho={20} className="mt-0.5 shrink-0" />
+            <span>{estado.mensagem}</span>
           </p>
         ) : null}
       </div>

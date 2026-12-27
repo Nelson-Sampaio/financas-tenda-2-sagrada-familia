@@ -5,6 +5,13 @@ import {
   CabecalhoTela,
   StatusBadge,
 } from "@/components/painel-ui";
+import {
+  IconeAlerta,
+  IconeArquivo,
+  IconeConfirmar,
+  IconeInicio,
+  IconeInfo,
+} from "@/components/icones";
 import { exigirSessao } from "@/lib/auth-server";
 import { carregarEstadoEnvio } from "@/lib/comprovante-server";
 import { nomeMes } from "@/lib/painel";
@@ -28,22 +35,28 @@ export default async function EnviarPixPage() {
 
       {estado.semCasal ? (
         <section className="rounded-xl border border-line bg-surface p-6">
-          <p className="font-bold">Você está como administrador</p>
+          <p className="flex items-center gap-2 font-bold">
+            <IconeInfo tamanho={22} className="text-primary" /> Você está
+            como administrador
+          </p>
           <p className="mt-2 text-sm text-muted">
             Quem envia o comprovante é cada casal, no acesso dele. Na sua
             área de administrador você confirma os comprovantes recebidos.
           </p>
           <Link
             href="/admin"
-            className="mt-5 flex min-h-12 items-center justify-center rounded-lg bg-primary px-4 font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="mt-5 flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-4 font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            Ir para a área do administrador
+            <IconeConfirmar tamanho={20} /> Ir para a área do administrador
           </Link>
         </section>
       ) : estado.status === "CONFIRMADO" ? (
         <section className="rounded-xl border border-line bg-surface p-6">
           <div className="flex items-center justify-between gap-4">
-            <p className="font-bold">Pagamento confirmado</p>
+            <p className="flex items-center gap-2 font-bold">
+              <IconeConfirmar tamanho={22} className="text-primary" />
+              Pagamento confirmado
+            </p>
             <StatusBadge status="CONFIRMADO" />
           </div>
           <p className="mt-2 text-sm text-muted">
@@ -55,16 +68,16 @@ export default async function EnviarPixPage() {
               href={`/api/comprovante/${estado.comprovanteRef}`}
               target="_blank"
               rel="noreferrer"
-              className="mt-4 flex min-h-12 items-center justify-center rounded-lg border border-line bg-surface px-4 font-bold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 font-bold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              Ver meu comprovante
+              <IconeArquivo tamanho={20} /> Ver meu comprovante
             </a>
           ) : null}
           <Link
             href="/painel"
-            className="mt-3 flex min-h-12 items-center justify-center rounded-lg bg-primary px-4 font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-4 font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            Voltar ao painel
+            <IconeInicio tamanho={20} /> Voltar ao painel
           </Link>
         </section>
       ) : (
@@ -84,7 +97,9 @@ export default async function EnviarPixPage() {
               ) : null}
               {estado.status === "RECUSADO" ? (
                 <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
-                  <p className="font-bold text-red-900">Comprovante recusado</p>
+                  <p className="flex items-center gap-2 font-bold text-red-900">
+                    <IconeAlerta tamanho={20} /> Comprovante recusado
+                  </p>
                   <p className="mt-1 text-sm text-red-900">
                     {estado.motivoRecusa
                       ? `Motivo do administrador: ${estado.motivoRecusa}`
@@ -104,9 +119,9 @@ export default async function EnviarPixPage() {
                   href={`/api/comprovante/${estado.comprovanteRef}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-3 flex min-h-12 items-center justify-center rounded-lg border border-line bg-surface px-4 font-bold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 font-bold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
-                  Ver comprovante enviado
+                  <IconeArquivo tamanho={20} /> Ver comprovante enviado
                 </a>
               ) : null}
             </section>

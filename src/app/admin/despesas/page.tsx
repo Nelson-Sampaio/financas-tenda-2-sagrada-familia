@@ -5,6 +5,13 @@ import {
 } from "@/app/admin/actions";
 import { FeedbackAdmin, ResumoAdmin } from "@/components/admin-ui";
 import { AvisoDemonstracao, CabecalhoTela } from "@/components/painel-ui";
+import {
+  IconeBuscar,
+  IconeCuidar,
+  IconeDespesas,
+  IconeExcluir,
+  IconeVoltar,
+} from "@/components/icones";
 import { carregarVisaoAdmin } from "@/lib/admin-server";
 import { exigirSessao } from "@/lib/auth-server";
 import { formatarData, nomeMesCapitalizado } from "@/lib/painel";
@@ -99,15 +106,19 @@ export default async function DespesasPage({
         </div>
         <button
           type="submit"
-          className="min-h-12 w-full rounded-xl bg-primary px-5 font-bold text-white transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-bold text-white transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          Lançar Despesa
+          <IconeDespesas tamanho={22} /> Lançar Despesa
         </button>
       </form>
 
       <section aria-labelledby="despesas-mes" className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="despesas-mes" className="text-xl font-bold">
+          <h2
+            id="despesas-mes"
+            className="flex items-center gap-2 text-xl font-bold"
+          >
+            <IconeCuidar tamanho={24} className="text-primary" />
             Despesas do Mês ·{" "}
             {nomeMesCapitalizado(visao.despesasRef.mes).toLowerCase()} de{" "}
             {visao.despesasRef.ano}
@@ -124,9 +135,9 @@ export default async function DespesasPage({
             </label>
             <button
               type="submit"
-              className="min-h-12 rounded-lg bg-primary px-4 font-bold text-white focus-visible:outline-2 focus-visible:outline-accent"
+              className="flex min-h-12 items-center gap-1.5 rounded-lg bg-primary px-4 font-bold text-white focus-visible:outline-2 focus-visible:outline-accent"
             >
-              Ver
+              <IconeBuscar tamanho={20} /> Ver
             </button>
           </form>
         </div>
@@ -151,8 +162,8 @@ export default async function DespesasPage({
                 </p>
               </div>
               <details className="mt-2">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center font-bold text-red-700 focus-visible:outline-2 focus-visible:outline-accent">
-                  Excluir despesa
+                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 font-bold text-red-700 focus-visible:outline-2 focus-visible:outline-accent">
+                  <IconeExcluir tamanho={20} /> Excluir despesa
                 </summary>
                 <form
                   action={excluirDespesaAction}
@@ -173,17 +184,22 @@ export default async function DespesasPage({
             </article>
           ))
         ) : (
-          <p className="rounded-xl border border-line bg-surface p-4 text-muted">
-            Nenhuma despesa lançada neste mês.
-          </p>
+          <div className="rounded-xl border border-line bg-surface p-6 text-center">
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <IconeDespesas tamanho={36} />
+            </span>
+            <p className="mt-3 text-muted">
+              Nenhuma despesa lançada neste mês.
+            </p>
+          </div>
         )}
       </section>
 
       <Link
         href="/admin"
-        className="inline-block min-h-12 py-3 font-bold text-primary underline focus-visible:outline-2 focus-visible:outline-accent"
+        className="inline-flex min-h-12 items-center gap-2 py-3 font-bold text-primary underline focus-visible:outline-2 focus-visible:outline-accent"
       >
-        ← Voltar para confirmar pagamentos
+        <IconeVoltar tamanho={20} /> Voltar para confirmar pagamentos
       </Link>
     </main>
   );

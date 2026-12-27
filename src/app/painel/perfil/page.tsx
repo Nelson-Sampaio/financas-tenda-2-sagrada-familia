@@ -2,6 +2,11 @@ import Link from "next/link";
 import { logoutAction } from "@/app/actions";
 import { CabecalhoTela } from "@/components/painel-ui";
 import { PerfilForm } from "@/components/perfil-form";
+import {
+  IconePerfil,
+  IconeSair,
+  IconeSenha,
+} from "@/components/icones";
 import { exigirSessao } from "@/lib/auth-server";
 import { nomeApresentacaoCasal } from "@/lib/perfil";
 import { carregarPerfilCasal } from "@/lib/perfil-server";
@@ -24,7 +29,8 @@ export default async function PerfilPage() {
           {perfil ? nomeApresentacaoCasal(perfil) : sessao.nome}
         </p>
         <p className="mt-1 text-sm text-muted">{sessao.email}</p>
-        <p className="mt-3 inline-block rounded-full bg-primary px-3 py-1 text-xs font-bold text-white">
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold text-white">
+          <IconePerfil tamanho={16} />
           {sessao.perfil === "ADMIN" ? "Administrador" : "Casal"}
         </p>
       </section>
@@ -41,9 +47,9 @@ export default async function PerfilPage() {
       <section className="space-y-3">
         <Link
           href="/trocar-senha"
-          className="flex min-h-12 items-center justify-center rounded-lg border border-line bg-surface px-4 font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
+          className="flex min-h-12 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
         >
-          Trocar minha senha
+          <IconeSenha tamanho={20} /> Trocar minha senha
         </Link>
         <div className="rounded-xl border border-dashed border-line bg-surface p-4 text-sm text-muted">
           <p className="font-bold text-ink">Spotify</p>
@@ -54,9 +60,9 @@ export default async function PerfilPage() {
         <form action={logoutAction}>
           <button
             type="submit"
-            className="min-h-14 w-full rounded-lg border border-line bg-surface text-base font-bold text-ink transition hover:border-primary focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex min-h-14 w-full items-center justify-center gap-2 rounded-lg border border-line bg-surface text-base font-bold text-ink transition hover:border-primary focus-visible:outline-2 focus-visible:outline-accent"
           >
-            Sair
+            <IconeSair tamanho={20} /> Sair
           </button>
         </form>
       </section>

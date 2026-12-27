@@ -8,6 +8,12 @@ import {
 } from "@/components/admin-ui";
 import { SinoNotificacoes } from "@/components/sino-notificacoes";
 import { AvisoDemonstracao, CabecalhoTela } from "@/components/painel-ui";
+import {
+  IconeCadastrarCasal,
+  IconeCasais,
+  IconeDespesas,
+  IconeSair,
+} from "@/components/icones";
 import { exigirSessao } from "@/lib/auth-server";
 import { carregarVisaoAdmin } from "@/lib/admin-server";
 import { contarNaoLidas } from "@/lib/notificacoes";
@@ -45,9 +51,9 @@ export default async function AdminPage({
           <form action={logoutAction}>
             <button
               type="submit"
-              className="min-h-12 rounded-lg border border-line bg-surface px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-accent"
+              className="flex min-h-12 items-center gap-1.5 rounded-lg border border-line bg-surface px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-accent"
             >
-              Sair
+              <IconeSair tamanho={18} /> Sair
             </button>
           </form>
         </div>
@@ -60,15 +66,20 @@ export default async function AdminPage({
 
       <nav aria-label="Área do administrador" className="grid grid-cols-3 gap-2">
         {[
-          { rotulo: "Casais do mês", href: "/admin/casais" },
-          { rotulo: "Despesas", href: "/admin/despesas" },
-          { rotulo: "Cadastrar casal", href: "/admin/casais/novo" },
+          { rotulo: "Casais do mês", Icone: IconeCasais, href: "/admin/casais" },
+          { rotulo: "Despesas", Icone: IconeDespesas, href: "/admin/despesas" },
+          {
+            rotulo: "Cadastrar casal",
+            Icone: IconeCadastrarCasal,
+            href: "/admin/casais/novo",
+          },
         ].map((item) => (
           <Link
             key={item.href}
             href={item.href}
-            className="flex min-h-12 items-center justify-center rounded-lg border border-line bg-surface px-2 text-center text-sm font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg border border-line bg-surface px-2 py-2 text-center text-sm font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
           >
+            <item.Icone tamanho={24} />
             {item.rotulo}
           </Link>
         ))}

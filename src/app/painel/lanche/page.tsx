@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { AvisoDemonstracao } from "@/components/painel-ui";
 import { PublicarCestaForm } from "@/components/cesta-lanche-forms";
+import {
+  IconeAvancar,
+  IconeCategoriaLanche,
+  IconeCesta,
+  IconeEditar,
+  IconeInfo,
+} from "@/components/icones";
 import { exigirSessao } from "@/lib/auth-server";
 import {
   AVISO_LANCHE,
@@ -43,8 +50,8 @@ export default async function LanchePage() {
         <span aria-hidden className="absolute bottom-5 right-16 h-6 w-6 rounded-full bg-violet-400" />
         <span aria-hidden className="absolute bottom-8 right-5 h-8 w-8 rounded-full bg-red-400" />
         <div className="flex items-center gap-4">
-          <span aria-hidden className="text-6xl leading-none">
-            🧺
+          <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-surface/80 text-accent shadow-sm">
+            <IconeCesta tamanho={48} />
           </span>
           <p className="text-2xl font-bold leading-snug text-primary-dark">
             Compartilhar
@@ -73,10 +80,12 @@ export default async function LanchePage() {
                   className="flex min-h-12 flex-col items-center gap-2 rounded-xl border border-line bg-surface px-2 py-4 transition hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <span
-                    aria-hidden
-                    className={`flex h-14 w-14 items-center justify-center rounded-full text-3xl ${categoria.fundo}`}
+                    className={`flex h-14 w-14 items-center justify-center rounded-full text-primary ${categoria.fundo}`}
                   >
-                    {categoria.icone}
+                    <IconeCategoriaLanche
+                      categoria={categoria.rotulo}
+                      tamanho={30}
+                    />
                   </span>
                   <span className="text-sm font-bold">{categoria.rotulo}</span>
                   {naCesta > 0 ? (
@@ -109,8 +118,13 @@ export default async function LanchePage() {
               <div className="mt-3 space-y-3">
                 {agruparItensPorCategoria(minhaCesta.itens).map((grupo) => (
                   <div key={grupo.categoria}>
-                    <p className="text-sm font-bold">
-                      <span aria-hidden>{grupo.icone}</span> {grupo.categoria}
+                    <p className="flex items-center gap-1.5 text-sm font-bold">
+                      <IconeCategoriaLanche
+                        categoria={grupo.categoria}
+                        tamanho={20}
+                        className="text-accent"
+                      />
+                      {grupo.categoria}
                     </p>
                     <ul className="mt-1 list-inside list-disc text-sm text-muted">
                       {grupo.itens.map((item) => (
@@ -122,9 +136,9 @@ export default async function LanchePage() {
               </div>
               <Link
                 href={`/painel/lanche/cesta/${minhaCesta.id}`}
-                className="mt-4 flex min-h-12 items-center justify-center rounded-lg border border-line bg-surface px-4 font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
+                className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
               >
-                Ver e editar minha cesta
+                <IconeEditar tamanho={20} /> Ver e editar minha cesta
               </Link>
               {minhaCesta.status !== "PUBLICADA" ? (
                 <div className="mt-3">
@@ -147,12 +161,7 @@ export default async function LanchePage() {
       )}
 
       <p className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-        <span
-          aria-hidden
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent font-bold text-white"
-        >
-          i
-        </span>
+        <IconeInfo tamanho={22} className="mt-0.5 shrink-0 text-accent" />
         <span>{AVISO_LANCHE}</span>
       </p>
 
@@ -172,11 +181,8 @@ export default async function LanchePage() {
                   href={`/painel/lanche/cesta/${cesta.id}`}
                   className="flex min-h-12 items-center gap-4 rounded-xl border border-line bg-surface p-4 focus-visible:outline-2 focus-visible:outline-accent"
                 >
-                  <span
-                    aria-hidden
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xl"
-                  >
-                    🧺
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-primary">
+                    <IconeCesta tamanho={28} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-bold">
@@ -186,7 +192,7 @@ export default async function LanchePage() {
                       {cesta.itens.map((i) => i.texto).join(" · ")}
                     </span>
                   </span>
-                  <span aria-hidden className="font-bold text-primary">›</span>
+                  <IconeAvancar tamanho={22} className="shrink-0 text-primary" />
                 </Link>
               </li>
             ))}

@@ -53,6 +53,11 @@ Essa regra é testada antes da interface: é ela que garante que o painel merece
 - Autenticação própria: senha com hash scrypt, sessão assinada em cookie httpOnly, perfis admin/casal
 - Upload de comprovante validado no servidor: tipo conferido pelo conteúdo real do arquivo (JPG, PNG, WebP ou PDF, até 4 MB), nome aleatório, fora da pasta pública e leitura só do próprio casal ou do admin
 - Vitest nas regras de negócio
+- Ícones: [Phosphor](https://phosphoricons.com) em duotone
+  (`@phosphor-icons/react`, licença MIT), escolha de 27/12/2026 depois
+  de comparar com Lucide; centralizados em `src/components/icones.tsx`
+  (menu 24px, ações/categorias 26–28px, inline 18–20px, verde/âmbar do
+  design system, decorativos com `aria-hidden`)
 
 ## Design
 
@@ -229,15 +234,16 @@ Ficou para depois:
   de perfil, sem implementação).
 - **Push no celular** e aceitar valor de Pix diferente do definido:
   versões futuras.
-- **Push dos commits da v2**: feito pelo notebook do Nelson, depois
-  revisar localmente. O schema ganhou modelos novos (cesta, alergia,
+- **Push dos commits da v2**: feito pelo notebook do Nelson e
+  verificado no GitHub em 27/12/2026. O schema ganhou modelos novos
+  (cesta, alergia,
   notificações, perfil); no lançamento, rodar a migração inicial com a
   `DATABASE_URL` real (ver docs/LANCAMENTO.md) — o Prisma Client é
   regenerado no `npm install`.
 
 ## Status
 
-Projeto em construção, desenvolvido em blocos. Bloco 0 (repositório), fundação do Bloco 1 (Next.js, Tailwind com tokens, layout mobile), Bloco 2 (modelo Prisma/PostgreSQL, regras puras e testes) e Bloco 3 (autenticação e perfis, login ligado, áreas protegidas `/painel` e `/admin`) Bloco 4 (painel do casal, transparência do mês e histórico em leitura, com demonstração fictícia em desenvolvimento) Bloco 5 (envio do comprovante Pix com upload validado e rota protegida) Bloco 6 (área do administrador: confirmar/recusar, casais do mês, cadastro e despesas) Bloco 7 (tela de lanche ilustrativa, anotação livre fora do saldo), Bloco 8 (polimento de segurança, Vercel Blob privado e checklist de lançamento) e a **v2 de 26/12/2026** (login/perfil, notificações, Pix com valor digitado, transparência acumulada, cesta de lanche e admin com cards do mês/ano) estão prontos localmente. Falta executar o lançamento: push pelo notebook, contas e mês piloto, ver docs/LANCAMENTO.md.
+Projeto em construção, desenvolvido em blocos. Bloco 0 (repositório), fundação do Bloco 1 (Next.js, Tailwind com tokens, layout mobile), Bloco 2 (modelo Prisma/PostgreSQL, regras puras e testes) e Bloco 3 (autenticação e perfis, login ligado, áreas protegidas `/painel` e `/admin`) Bloco 4 (painel do casal, transparência do mês e histórico em leitura, com demonstração fictícia em desenvolvimento) Bloco 5 (envio do comprovante Pix com upload validado e rota protegida) Bloco 6 (área do administrador: confirmar/recusar, casais do mês, cadastro e despesas) Bloco 7 (tela de lanche ilustrativa, anotação livre fora do saldo), Bloco 8 (polimento de segurança, Vercel Blob privado e checklist de lançamento) e a **v2 de 26/12/2026** (login/perfil, notificações, Pix com valor digitado, transparência acumulada, cesta de lanche e admin com cards do mês/ano) estão prontos e publicados no GitHub (push da v2 verificado em 27/12/2026), com ícones Phosphor duotone em todo o app. Falta executar o lançamento: contas e mês piloto, ver docs/LANCAMENTO.md.
 
 ## Fora do MVP
 

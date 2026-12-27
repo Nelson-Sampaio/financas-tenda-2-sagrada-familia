@@ -1,4 +1,5 @@
 import { AvisoDemonstracao, CabecalhoTela, StatusBadge } from "@/components/painel-ui";
+import { IconeHistorico } from "@/components/icones";
 import { exigirSessao } from "@/lib/auth-server";
 import { nomeMesCapitalizado, siglaMes } from "@/lib/painel";
 import { carregarVisaoPainel } from "@/lib/painel-server";
@@ -52,11 +53,16 @@ export default async function HistoricoPage() {
           ))}
         </ul>
       ) : (
-        <p className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">
-          {sessao.perfil === "ADMIN"
+        <div className="rounded-xl border border-line bg-surface p-6 text-center">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <IconeHistorico tamanho={36} />
+          </span>
+          <p className="mt-3 text-sm text-muted">
+            {sessao.perfil === "ADMIN"
             ? "Você está como administrador, sem histórico de casal vinculado."
-            : "Nenhum pagamento no seu histórico ainda."}
-        </p>
+              : "Nenhum pagamento no seu histórico ainda."}
+          </p>
+        </div>
       )}
     </main>
   );

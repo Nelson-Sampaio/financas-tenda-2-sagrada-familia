@@ -6,6 +6,12 @@ import {
   type EstadoFormularioPerfil,
 } from "@/app/painel/perfil/actions";
 import type { PerfilCasal } from "@/lib/perfil";
+import {
+  IconeAlerta,
+  IconeConfirmar,
+  IconeFoto,
+  IconePerfil,
+} from "./icones";
 
 const ESTADO_INICIAL: EstadoFormularioPerfil = { ok: null, mensagem: null };
 const CAMPO =
@@ -34,11 +40,8 @@ function CampoFoto({
             className="h-16 w-16 rounded-full object-cover"
           />
         ) : (
-          <span
-            aria-hidden
-            className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-2xl text-primary"
-          >
-            ○
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <IconeFoto tamanho={32} />
           </span>
         )}
         <input
@@ -115,19 +118,25 @@ export function PerfilForm({ perfil }: { perfil: PerfilCasal }) {
             role={estado.ok ? "status" : "alert"}
             className={
               estado.ok
-                ? "rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
-                : "rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+                ? "flex gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
+                : "flex gap-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
             }
           >
-            {estado.mensagem}
+            {estado.ok ? (
+              <IconeConfirmar tamanho={20} className="mt-0.5 shrink-0" />
+            ) : (
+              <IconeAlerta tamanho={20} className="mt-0.5 shrink-0" />
+            )}
+            <span>{estado.mensagem}</span>
           </p>
         ) : null}
       </div>
       <button
         type="submit"
         disabled={salvando}
-        className="min-h-14 w-full rounded-lg bg-primary text-base font-bold text-white transition hover:bg-primary-dark disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="flex min-h-14 w-full items-center justify-center gap-2 rounded-lg bg-primary text-base font-bold text-white transition hover:bg-primary-dark disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
+        <IconePerfil tamanho={22} />
         {salvando ? "Salvando…" : "Salvar perfil"}
       </button>
     </form>

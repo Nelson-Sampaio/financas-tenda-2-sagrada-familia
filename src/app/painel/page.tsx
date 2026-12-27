@@ -9,6 +9,13 @@ import {
   subtituloMes,
 } from "@/components/painel-ui";
 import { SinoNotificacoes } from "@/components/sino-notificacoes";
+import {
+  IconeAvancar,
+  IconeCesta,
+  IconeConfirmar,
+  IconeCuidar,
+  IconeSair,
+} from "@/components/icones";
 import { exigirSessao } from "@/lib/auth-server";
 import { carregarCestasDoMes } from "@/lib/lanche-server";
 import { contarNaoLidas } from "@/lib/notificacoes";
@@ -48,9 +55,9 @@ export default async function PainelPage() {
           <form action={logoutAction}>
           <button
             type="submit"
-            className="min-h-12 rounded-lg border border-line bg-surface px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex min-h-12 items-center gap-1.5 rounded-lg border border-line bg-surface px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-accent"
           >
-              Sair
+              <IconeSair tamanho={18} /> Sair
             </button>
           </form>
         </div>
@@ -67,7 +74,9 @@ export default async function PainelPage() {
           href={`/painel/lanche/cesta/${cestaPublicada.id}`}
           className="anim-fade-up flex min-h-12 items-center gap-4 rounded-xl border border-accent/60 bg-amber-50 p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <span aria-hidden className="text-4xl leading-none">🧺</span>
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-surface text-accent shadow-sm">
+            <IconeCesta tamanho={32} />
+          </span>
           <span className="min-w-0 flex-1">
             <span className="block font-bold text-primary-dark">
               Cesta de lanche da semana
@@ -81,7 +90,7 @@ export default async function PainelPage() {
               para ver
             </span>
           </span>
-          <span aria-hidden className="font-bold text-primary">›</span>
+          <IconeAvancar tamanho={22} className="shrink-0 text-primary" />
         </Link>
       ) : null}
 
@@ -89,14 +98,16 @@ export default async function PainelPage() {
         href="/painel/lanche"
         className="flex min-h-12 items-center gap-4 rounded-xl bg-gradient-to-r from-emerald-100 via-teal-50 to-orange-100 p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <span aria-hidden className="text-4xl leading-none">🧺</span>
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-surface text-accent shadow-sm">
+            <IconeCesta tamanho={32} />
+          </span>
         <span className="flex-1">
           <span className="block font-bold text-primary-dark">Lanche da reunião</span>
           <span className="block text-sm text-muted">
             Livre escolha de cada casal, combinado por fora
           </span>
         </span>
-        <span aria-hidden className="font-bold text-primary">›</span>
+        <IconeAvancar tamanho={22} className="shrink-0 text-primary" />
       </Link>
 
       <section aria-labelledby="meu-pagamento">
@@ -150,11 +161,8 @@ export default async function PainelPage() {
         </h2>
         <div className="mt-3 space-y-3">
           <div className="flex items-center gap-4 rounded-xl border border-line bg-surface p-4">
-            <span
-              aria-hidden
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-800"
-            >
-              ✓
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-800">
+              <IconeConfirmar tamanho={28} />
             </span>
             <div className="flex-1">
               <p className="font-bold">
@@ -175,11 +183,8 @@ export default async function PainelPage() {
                 key={despesa.id}
                 className="flex items-center gap-4 rounded-xl border border-line bg-surface p-4"
               >
-                <span
-                  aria-hidden
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 font-bold text-primary"
-                >
-                  ♡
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <IconeCuidar tamanho={28} />
                 </span>
                 <div className="flex-1">
                   <p className="font-bold">

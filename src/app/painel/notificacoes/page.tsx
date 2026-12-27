@@ -1,5 +1,10 @@
 import Link from "next/link";
 import { CabecalhoTela } from "@/components/painel-ui";
+import {
+  IconeAvancar,
+  IconeCheck,
+  IconeSino,
+} from "@/components/icones";
 import { exigirSessao } from "@/lib/auth-server";
 import { carregarCestasDoMes } from "@/lib/lanche-server";
 import { contarNaoLidas } from "@/lib/notificacoes";
@@ -33,9 +38,9 @@ export default async function NotificacoesPage() {
         <form action={marcarLidasAction}>
           <button
             type="submit"
-            className="min-h-12 w-full rounded-lg border border-line bg-surface px-4 font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 font-bold text-primary focus-visible:outline-2 focus-visible:outline-accent"
           >
-            Marcar todas como lidas
+            <IconeCheck tamanho={20} /> Marcar todas como lidas
           </button>
         </form>
       ) : null}
@@ -45,12 +50,13 @@ export default async function NotificacoesPage() {
             const conteudo = (
               <>
                 <span
-                  aria-hidden
-                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-xl ${
-                    n.lida ? "bg-stone-100" : "bg-amber-100"
+                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${
+                    n.lida
+                      ? "bg-stone-100 text-muted"
+                      : "bg-amber-100 text-accent"
                   }`}
                 >
-                  🔔
+                  <IconeSino tamanho={28} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold">{n.titulo}</span>
@@ -61,7 +67,7 @@ export default async function NotificacoesPage() {
                   </span>
                 </span>
                 {n.href ? (
-                  <span aria-hidden className="font-bold text-primary">›</span>
+                  <IconeAvancar tamanho={22} className="shrink-0 text-primary" />
                 ) : null}
               </>
             );
@@ -84,10 +90,15 @@ export default async function NotificacoesPage() {
           })}
         </ul>
       ) : (
-        <p className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">
-          Nenhuma notificação por enquanto. Cestas de lanche, avisos de
-          alergia e lembretes da contribuição aparecem aqui.
-        </p>
+        <div className="rounded-xl border border-line bg-surface p-6 text-center">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <IconeSino tamanho={36} />
+          </span>
+          <p className="mt-3 text-sm text-muted">
+            Nenhuma notificação por enquanto. Cestas de lanche, avisos de
+            alergia e lembretes da contribuição aparecem aqui.
+          </p>
+        </div>
       )}
     </main>
   );

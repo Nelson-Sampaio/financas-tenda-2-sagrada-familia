@@ -15,6 +15,13 @@ import { redirect } from "next/navigation";
 import { destinoAposLogin } from "@/lib/auth";
 import { demoDevAtivo, sessaoAtual } from "@/lib/auth-server";
 import { loginAction } from "./actions";
+import {
+  IconeAlerta,
+  IconeCadeado,
+  IconeConfirmar,
+  IconeEmail,
+  IconeSenha,
+} from "@/components/icones";
 import { MENSAGEM_ERRO_LOGIN } from "@/lib/regras";
 
 const CAMPO =
@@ -83,8 +90,12 @@ export default async function LoginPage({
         aria-label="Entrar"
       >
         <div>
-          <label htmlFor="email" className="text-sm font-semibold text-muted">
-            E-mail do casal
+          <label
+            htmlFor="email"
+            className="flex items-center gap-1.5 text-sm font-semibold text-muted"
+          >
+            <IconeEmail tamanho={18} className="text-primary" /> E-mail do
+            casal
           </label>
           <input
             id="email"
@@ -98,8 +109,11 @@ export default async function LoginPage({
         </div>
 
         <div>
-          <label htmlFor="senha" className="text-sm font-semibold text-muted">
-            Senha
+          <label
+            htmlFor="senha"
+            className="flex items-center gap-1.5 text-sm font-semibold text-muted"
+          >
+            <IconeCadeado tamanho={18} className="text-primary" /> Senha
           </label>
           <input
             id="senha"
@@ -114,25 +128,27 @@ export default async function LoginPage({
 
         <button
           type="submit"
-          className="min-h-14 w-full rounded-lg bg-primary text-base font-bold text-white transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-lg bg-primary text-base font-bold text-white transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          Entrar
+          <IconeSenha tamanho={22} /> Entrar
         </button>
 
         {msg === "senha-trocada" ? (
           <p
             role="status"
-            className="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-center text-sm font-semibold text-emerald-900"
+            className="flex items-center justify-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-center text-sm font-semibold text-emerald-900"
           >
-            Senha trocada! Entre com a nova senha.
+            <IconeConfirmar tamanho={20} /> Senha trocada! Entre com a nova
+            senha.
           </p>
         ) : null}
 
         {erro ? (
           <p
             role="alert"
-            className="rounded-lg border border-line bg-surface px-4 py-3 text-center text-sm font-semibold text-ink"
+            className="flex items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 py-3 text-center text-sm font-semibold text-ink"
           >
+            <IconeAlerta tamanho={20} className="text-accent" />
             {MENSAGEM_ERRO_LOGIN}
           </p>
         ) : null}

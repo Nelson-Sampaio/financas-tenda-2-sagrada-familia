@@ -5,6 +5,17 @@ import {
   type VisaoPainel,
 } from "@/lib/painel";
 import { formatarReais, type StatusPagamento } from "@/lib/regras";
+import {
+  IconeAjuda,
+  IconeArrecadado,
+  IconeCasais,
+  IconeDespesas,
+  IconeHistorico,
+  IconeInfo,
+  IconePix,
+  IconeStatus,
+  IconeTransparencia,
+} from "./icones";
 
 const ESTILO_BADGE: Record<StatusPagamento, string> = {
   CONFIRMADO: "bg-emerald-100 text-emerald-800",
@@ -23,8 +34,9 @@ const ROTULO_BADGE: Record<StatusPagamento, string> = {
 export function StatusBadge({ status }: { status: StatusPagamento }) {
   return (
     <span
-      className={`inline-block shrink-0 rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${ESTILO_BADGE[status]}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${ESTILO_BADGE[status]}`}
     >
+      <IconeStatus status={status} tamanho={14} />
       {ROTULO_BADGE[status]}
     </span>
   );
@@ -42,7 +54,8 @@ export function SaldoCard({ visao }: { visao: VisaoPainel }) {
         <span className="font-bold">
           Tenda 2 · {nomeMesCapitalizado(visao.mes)} de {visao.ano}
         </span>
-        <span>
+        <span className="inline-flex items-center gap-1.5">
+          <IconeCasais tamanho={18} />
           {resumo.casaisConfirmados}/{resumo.casaisAtivos} casais
         </span>
       </div>
@@ -53,15 +66,21 @@ export function SaldoCard({ visao }: { visao: VisaoPainel }) {
         </p>
         <div className="mt-4 grid grid-cols-3 gap-3 text-sm">
           <div>
-            <p className="text-white/70">Arrecadado</p>
+            <p className="flex items-center gap-1 text-white/70">
+              <IconeArrecadado tamanho={16} /> Arrecadado
+            </p>
             <p className="font-bold">{formatarReais(resumo.arrecadadoCentavos)}</p>
           </div>
           <div>
-            <p className="text-white/70">Gastos</p>
+            <p className="flex items-center gap-1 text-white/70">
+              <IconeDespesas tamanho={16} /> Gastos
+            </p>
             <p className="font-bold">−{formatarReais(resumo.despesasCentavos)}</p>
           </div>
           <div>
-            <p className="text-white/70">Casais pagos</p>
+            <p className="flex items-center gap-1 text-white/70">
+              <IconeCasais tamanho={16} /> Casais pagos
+            </p>
             <p className="font-bold">
               {resumo.casaisConfirmados}/{resumo.casaisAtivos}
             </p>
@@ -74,18 +93,21 @@ export function SaldoCard({ visao }: { visao: VisaoPainel }) {
 
 export function AvisoDemonstracao() {
   return (
-    <p className="rounded-lg border border-accent/50 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-      Demonstração de desenvolvimento: números fictícios, nenhum dado real
-      do grupo.
+    <p className="flex gap-2 rounded-lg border border-accent/50 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <IconeInfo tamanho={20} className="mt-0.5 shrink-0 text-accent" />
+      <span>
+        Demonstração de desenvolvimento: números fictícios, nenhum dado
+        real do grupo.
+      </span>
     </p>
   );
 }
 
 const ACOES = [
-  { rotulo: "Enviar Pix", icone: "↑", href: "/painel/enviar-pix" },
-  { rotulo: "Histórico", icone: "◷", href: "/painel/historico" },
-  { rotulo: "Totais", icone: "▦", href: "/painel/transparencia" },
-  { rotulo: "Ajuda", icone: "?", href: "/painel/ajuda" },
+  { rotulo: "Enviar Pix", Icone: IconePix, href: "/painel/enviar-pix" },
+  { rotulo: "Histórico", Icone: IconeHistorico, href: "/painel/historico" },
+  { rotulo: "Totais", Icone: IconeTransparencia, href: "/painel/transparencia" },
+  { rotulo: "Ajuda", Icone: IconeAjuda, href: "/painel/ajuda" },
 ];
 
 /** Ações rápidas circulares da tela 02. */
@@ -98,11 +120,8 @@ export function AcoesRapidas() {
           href={acao.href}
           className="flex min-h-12 flex-col items-center gap-2 rounded-lg py-1 focus-visible:outline-2 focus-visible:outline-accent"
         >
-          <span
-            aria-hidden
-            className="flex h-14 w-14 items-center justify-center rounded-full border border-line bg-surface text-xl font-bold text-primary shadow-sm"
-          >
-            {acao.icone}
+          <span className="flex h-14 w-14 items-center justify-center rounded-full border border-line bg-surface text-primary shadow-sm">
+            <acao.Icone tamanho={28} />
           </span>
           <span className="text-xs font-medium text-ink">{acao.rotulo}</span>
         </Link>

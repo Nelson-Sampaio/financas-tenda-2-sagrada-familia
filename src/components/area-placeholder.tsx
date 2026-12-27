@@ -1,5 +1,6 @@
 import { logoutAction } from "@/app/actions";
 import type { Sessao } from "@/lib/auth";
+import { IconePerfil, IconeSair } from "./icones";
 
 /** Placeholder protegido do Bloco 3: prova login, perfil e logout. */
 export function AreaPlaceholder({
@@ -22,7 +23,8 @@ export function AreaPlaceholder({
         <p className="text-sm text-muted">Você entrou como</p>
         <p className="mt-1 text-xl font-bold">{sessao.nome}</p>
         <p className="mt-1 text-sm text-muted">{sessao.email}</p>
-        <p className="mt-4 inline-block rounded-full bg-primary px-3 py-1 text-xs font-bold text-white">
+        <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold text-white">
+          <IconePerfil tamanho={16} />
           Perfil: {sessao.perfil === "ADMIN" ? "Administrador" : "Casal"}
         </p>
       </section>
@@ -30,9 +32,9 @@ export function AreaPlaceholder({
       <form action={logoutAction} className="mt-8">
         <button
           type="submit"
-          className="min-h-14 w-full rounded-lg border border-line bg-surface text-base font-bold text-ink transition hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-lg border border-line bg-surface text-base font-bold text-ink transition hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          Sair
+          <IconeSair tamanho={20} /> Sair
         </button>
       </form>
     </main>
