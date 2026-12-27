@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { FeedbackAdmin } from "@/components/admin-ui";
 import {
-  AvisoDemonstracao,
   CabecalhoTela,
 } from "@/components/painel-ui";
 import {
@@ -48,7 +47,6 @@ export default async function AdminLanchePage({
     <main className="space-y-6">
       <CabecalhoTela titulo="Escala do lanche" />
       <FeedbackAdmin msg={params.msg} erro={params.erro} />
-      {visao.demonstracao ? <AvisoDemonstracao /> : null}
 
       <div className="flex items-center justify-between gap-2">
         <Link

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AvisoDemonstracao, CabecalhoTela } from "@/components/painel-ui";
+import { CabecalhoTela } from "@/components/painel-ui";
 import { AdicionarItensCategoriaForm } from "@/components/cesta-lanche-forms";
 import { IconeCategoriaLanche, IconeVoltar } from "@/components/icones";
 import { exigirSessao } from "@/lib/auth-server";
@@ -17,7 +17,7 @@ export default async function CategoriaLanchePage({
   const { slug } = await params;
   const categoria = categoriaDoSlug(slug);
   if (!categoria) notFound();
-  const { demonstracao, minhaCesta } = await carregarCestasDoMes(sessao);
+  const { minhaCesta } = await carregarCestasDoMes(sessao);
   const itensDaCategoria =
     minhaCesta?.itens.filter((i) => i.categoria === categoria) ?? [];
 
@@ -29,7 +29,6 @@ export default async function CategoriaLanchePage({
         </span>
         <CabecalhoTela titulo={categoria} />
       </div>
-      {demonstracao ? <AvisoDemonstracao /> : null}
 
       {sessao.casalId ? (
         <AdicionarItensCategoriaForm categoria={categoria} />

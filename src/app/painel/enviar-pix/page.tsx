@@ -2,7 +2,6 @@ import Link from "next/link";
 import { CopiarChavePix } from "@/components/copiar-chave-pix";
 import { EnviarComprovanteForm } from "@/components/enviar-comprovante-form";
 import {
-  AvisoDemonstracao,
   CabecalhoTela,
   StatusBadge,
 } from "@/components/painel-ui";
@@ -36,8 +35,6 @@ export default async function EnviarPixPage() {
         titulo="Enviar comprovante"
         subtitulo={`Mensalidade de ${mes}`}
       />
-
-      {estado.demonstracao ? <AvisoDemonstracao /> : null}
 
       {estado.semCasal ? (
         <section className="rounded-xl border border-line bg-surface p-6">

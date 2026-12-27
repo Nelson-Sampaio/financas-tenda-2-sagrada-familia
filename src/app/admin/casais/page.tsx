@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FeedbackAdmin, LinhaCasalAdmin } from "@/components/admin-ui";
-import { AvisoDemonstracao, CabecalhoTela } from "@/components/painel-ui";
+import { CabecalhoTela } from "@/components/painel-ui";
 import {
   IconeBuscar,
   IconeCadastrarCasal,
@@ -41,7 +41,6 @@ export default async function CasaisPage({
         subtitulo={`${contadores.pagos} de ${contadores.ativos} pagaram · ${nomeMes(visao.mes)}`}
       />
       <FeedbackAdmin msg={msg} erro={erro} />
-      {visao.demonstracao ? <AvisoDemonstracao /> : null}
 
       <div className="grid grid-cols-4 gap-2" aria-label="Contadores do mês">
         {contadoresUi.map((item) => (

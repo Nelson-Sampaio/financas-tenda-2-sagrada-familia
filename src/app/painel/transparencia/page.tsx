@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  AvisoDemonstracao,
   CabecalhoTela,
   SaldoCard,
 } from "@/components/painel-ui";
@@ -135,8 +134,6 @@ export default async function TransparenciaPage({
         titulo="Transparência"
         subtitulo={`${nomeMesCapitalizado(visao.mes)} de ${visao.ano}`}
       />
-
-      {visao.demonstracao ? <AvisoDemonstracao /> : null}
 
       <section
         aria-label="Acumulado dos meses fechados"

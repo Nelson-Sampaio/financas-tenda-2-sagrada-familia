@@ -8,7 +8,6 @@ import {
   IconeArrecadado,
   IconeCasais,
   IconeDespesas,
-  IconeInfo,
   IconeStatus,
 } from "./icones";
 
@@ -75,15 +74,6 @@ export function SaldoCard({ visao }: { visao: VisaoPainel }) {
         </div>
       </div>
     </section>
-  );
-}
-
-export function AvisoDemonstracao() {
-  return (
-    <p className="flex gap-2 rounded-lg border border-accent/50 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-      <IconeInfo tamanho={20} className="mt-0.5 shrink-0 text-accent" />
-      <span>Demonstração: números fictícios.</span>
-    </p>
   );
 }
 

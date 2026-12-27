@@ -13,7 +13,7 @@ import Link from "next/link";
 import sagradaFamilia2 from "@/assets/sagr.familia4.png";
 import { redirect } from "next/navigation";
 import { destinoAposLogin } from "@/lib/auth";
-import { demoDevAtivo, sessaoAtual } from "@/lib/auth-server";
+import { sessaoAtual } from "@/lib/auth-server";
 import { loginAction } from "./actions";
 import {
   IconeAlerta,
@@ -153,12 +153,6 @@ export default async function LoginPage({
             Trocar minha senha
           </Link>
         </p>
-        {demoDevAtivo() ? (
-          <p className="text-center text-xs text-muted">
-            Desenvolvimento: admin@exemplo.local / admin123 ou
-            casal@exemplo.local / casal123
-          </p>
-        ) : null}
       </form>
     </main>
   );

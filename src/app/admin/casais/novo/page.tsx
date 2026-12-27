@@ -1,8 +1,8 @@
 import { cadastrarCasalAction } from "@/app/admin/actions";
 import { FeedbackAdmin } from "@/components/admin-ui";
-import { AvisoDemonstracao, CabecalhoTela } from "@/components/painel-ui";
+import { CabecalhoTela } from "@/components/painel-ui";
 import { IconeCadastrarCasal } from "@/components/icones";
-import { demoDevAtivo, exigirSessao } from "@/lib/auth-server";
+import { exigirSessao } from "@/lib/auth-server";
 import { nomeMes } from "@/lib/painel";
 
 const CAMPO =
@@ -22,7 +22,6 @@ export default async function NovoCasalPage({
     <main className="space-y-6">
       <CabecalhoTela titulo="Cadastrar casal" />
       <FeedbackAdmin erro={erro} />
-      {demoDevAtivo() ? <AvisoDemonstracao /> : null}
 
       <form action={cadastrarCasalAction} className="space-y-5">
         <label className="block font-bold">

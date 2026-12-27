@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { AvisoDemonstracao } from "@/components/painel-ui";
 import { PublicarCestaForm } from "@/components/cesta-lanche-forms";
 import {
   IconeAvancar,
@@ -23,7 +22,7 @@ import { nomeMesCapitalizado } from "@/lib/painel";
  */
 export default async function LanchePage() {
   const sessao = await exigirSessao("/painel/lanche");
-  const { demonstracao, cestas, minhaCesta } = await carregarCestasDoMes(sessao);
+  const { cestas, minhaCesta } = await carregarCestasDoMes(sessao);
   const publicadas = cestas.filter((c) => c.status === "PUBLICADA");
   const agora = new Date();
 
@@ -34,8 +33,6 @@ export default async function LanchePage() {
           Lanche da reunião
         </h1>
       </header>
-
-      {demonstracao ? <AvisoDemonstracao /> : null}
 
       <section aria-labelledby="categorias-lanche">
         <h2 id="categorias-lanche" className="text-xl font-bold">

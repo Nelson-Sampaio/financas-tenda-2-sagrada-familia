@@ -3,7 +3,7 @@ import {
   lancarDespesaAction,
 } from "@/app/admin/actions";
 import { FeedbackAdmin } from "@/components/admin-ui";
-import { AvisoDemonstracao, CabecalhoTela } from "@/components/painel-ui";
+import { CabecalhoTela } from "@/components/painel-ui";
 import {
   IconeBuscar,
   IconeCuidar,
@@ -38,7 +38,6 @@ export default async function DespesasPage({
     <main className="space-y-6">
       <CabecalhoTela titulo="Despesas" />
       <FeedbackAdmin msg={msg} erro={erro} />
-      {visao.demonstracao ? <AvisoDemonstracao /> : null}
 
       <form action={lancarDespesaAction} className="space-y-5">
         <label className="block font-bold">

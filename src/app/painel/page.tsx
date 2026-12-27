@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { logoutAction } from "@/app/actions";
 import {
-  AvisoDemonstracao,
   CabecalhoTela,
   SaldoCard,
   StatusBadge,
@@ -51,8 +50,6 @@ export default async function PainelPage() {
           </form>
         </div>
       </div>
-
-      {visao.demonstracao ? <AvisoDemonstracao /> : null}
 
       <SaldoCard visao={visao} />
 

@@ -7,7 +7,7 @@ import {
   TudoConfirmado,
 } from "@/components/admin-ui";
 import { SinoNotificacoes } from "@/components/sino-notificacoes";
-import { AvisoDemonstracao, CabecalhoTela } from "@/components/painel-ui";
+import { CabecalhoTela } from "@/components/painel-ui";
 import { IconeAvancar, IconeConfiguracoes, IconeSair } from "@/components/icones";
 import { exigirSessao } from "@/lib/auth-server";
 import { carregarVisaoAdmin } from "@/lib/admin-server";
@@ -55,7 +55,6 @@ export default async function AdminPage({
       </div>
 
       <FeedbackAdmin msg={msg} erro={erro} />
-      {visao.demonstracao ? <AvisoDemonstracao /> : null}
 
       <CardsMesAnoAdmin visao={visao} />
 

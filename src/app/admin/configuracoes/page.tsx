@@ -1,8 +1,7 @@
 import { FeedbackAdmin } from "@/components/admin-ui";
-import { AvisoDemonstracao, CabecalhoTela } from "@/components/painel-ui";
+import { CabecalhoTela } from "@/components/painel-ui";
 import { salvarContaAction } from "@/app/admin/actions";
 import { exigirSessao } from "@/lib/auth-server";
-import { demoDevAtivo } from "@/lib/auth-server";
 import { carregarContaRecebedora } from "@/lib/conta-server";
 import { ROTULO_TIPO_CHAVE, type TipoChavePix } from "@/lib/conta-recebedora";
 
@@ -26,10 +25,6 @@ export default async function AdminConfiguracoesPage({
     <main className="space-y-6">
       <CabecalhoTela titulo="Conta recebedora" />
       <FeedbackAdmin msg={params.msg} erro={params.erro} />
-      {!process.env.DATABASE_URL && demoDevAtivo() ? (
-        <AvisoDemonstracao />
-      ) : null}
-
       <form action={salvarContaAction} className="space-y-4">
         <div>
           <label htmlFor="tipoChave" className={rotulo}>

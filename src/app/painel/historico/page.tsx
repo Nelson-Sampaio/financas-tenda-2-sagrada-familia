@@ -1,4 +1,4 @@
-import { AvisoDemonstracao, CabecalhoTela, StatusBadge } from "@/components/painel-ui";
+import { CabecalhoTela, StatusBadge } from "@/components/painel-ui";
 import { IconeHistorico } from "@/components/icones";
 import { exigirSessao } from "@/lib/auth-server";
 import { nomeMesCapitalizado, siglaMes } from "@/lib/painel";
@@ -13,8 +13,6 @@ export default async function HistoricoPage() {
   return (
     <main className="space-y-6">
       <CabecalhoTela titulo="Histórico" />
-
-      {visao.demonstracao ? <AvisoDemonstracao /> : null}
 
       {visao.historico.length > 0 ? (
         <ul className="space-y-3">
