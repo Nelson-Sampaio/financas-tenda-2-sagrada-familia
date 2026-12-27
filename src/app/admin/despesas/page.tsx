@@ -17,18 +17,22 @@ const CAMPO =
 export default async function DespesasPage({
   searchParams,
 }: {
-  searchParams: Promise<{ msg?: string; erro?: string }>;
+  searchParams: Promise<{ msg?: string; erro?: string; ref?: string }>;
 }) {
   await exigirSessao("/admin/despesas");
-  const visao = await carregarVisaoAdmin();
-  const { msg, erro } = await searchParams;
+  const { msg, erro, ref } = await searchParams;
+  const casamentoRef = ref ? /^(\d{4})-(\d{2})$/.exec(ref) : null;
+  const despesasRef = casamentoRef
+    ? { ano: Number(casamentoRef[1]), mes: Number(casamentoRef[2]) }
+    : undefined;
+  const visao = await carregarVisaoAdmin(despesasRef);
   const hoje = new Date();
   const dataHoje = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
 
   return (
     <main className="space-y-6">
       <CabecalhoTela
-        titulo="Despesa da babá"
+        titulo="Despesas"
         subtitulo="Lançar saída do mês"
       />
       <FeedbackAdmin msg={msg} erro={erro} />
@@ -36,12 +40,16 @@ export default async function DespesasPage({
       <ResumoAdmin visao={visao} />
 
       <form action={lancarDespesaAction} className="space-y-5">
-        <div>
-          <p className="font-bold">Mês de referência</p>
-          <p className="mt-2 flex min-h-12 items-center rounded-lg border border-line bg-surface px-4">
-            {nomeMesCapitalizado(visao.mes)} de {visao.ano}
-          </p>
-        </div>
+        <label className="block font-bold">
+          Mês de referência
+          <input
+            name="mesReferencia"
+            type="month"
+            required
+            defaultValue={`${visao.despesasRef.ano}-${String(visao.despesasRef.mes).padStart(2, "0")}`}
+            className={CAMPO}
+          />
+        </label>
         <label className="block font-bold">
           Descrição
           <input
@@ -93,14 +101,35 @@ export default async function DespesasPage({
           type="submit"
           className="min-h-12 w-full rounded-xl bg-primary px-5 font-bold text-white transition hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          Lançar despesa
+          Lançar Despesa
         </button>
       </form>
 
       <section aria-labelledby="despesas-mes" className="space-y-3">
-        <h2 id="despesas-mes" className="text-xl font-bold">
-          Despesas de {nomeMesCapitalizado(visao.mes).toLowerCase()}
-        </h2>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 id="despesas-mes" className="text-xl font-bold">
+            Despesas do Mês ·{" "}
+            {nomeMesCapitalizado(visao.despesasRef.mes).toLowerCase()} de{" "}
+            {visao.despesasRef.ano}
+          </h2>
+          <form method="get" className="flex items-end gap-2">
+            <label className="text-sm font-bold">
+              Ver mês
+              <input
+                name="ref"
+                type="month"
+                defaultValue={`${visao.despesasRef.ano}-${String(visao.despesasRef.mes).padStart(2, "0")}`}
+                className="mt-1 block min-h-12 rounded-lg border border-line bg-surface px-3 focus-visible:outline-2 focus-visible:outline-accent"
+              />
+            </label>
+            <button
+              type="submit"
+              className="min-h-12 rounded-lg bg-primary px-4 font-bold text-white focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              Ver
+            </button>
+          </form>
+        </div>
         {visao.despesas.length > 0 ? (
           visao.despesas.map((despesa) => (
             <article

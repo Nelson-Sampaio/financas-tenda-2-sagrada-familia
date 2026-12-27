@@ -107,6 +107,8 @@ export function validarLancamentoDespesa(entrada: {
   descricao: string;
   valorTexto: string;
   dataTexto: string;
+  /** "YYYY-MM" do input de mês de referência (v2); vazio usa a data */
+  mesReferenciaTexto?: string;
 }): Validacao<LancamentoDespesa> {
   const descricao = entrada.descricao.trim();
   if (!descricao) {
@@ -120,15 +122,21 @@ export function validarLancamentoDespesa(entrada: {
   if (!entrada.dataTexto || Number.isNaN(data.getTime())) {
     return { ok: false, erro: "Informe a data do pagamento." };
   }
+  let ano = data.getFullYear();
+  let mes = data.getMonth() + 1;
+  const ref = entrada.mesReferenciaTexto?.trim();
+  if (ref) {
+    const casamento = /^(\d{4})-(\d{2})$/.exec(ref);
+    const mesRef = casamento ? Number(casamento[2]) : 0;
+    if (!casamento || mesRef < 1 || mesRef > 12) {
+      return { ok: false, erro: "Informe o mês de referência da despesa." };
+    }
+    ano = Number(casamento[1]);
+    mes = mesRef;
+  }
   return {
     ok: true,
-    dados: {
-      descricao,
-      valorCentavos,
-      dataPagamento: data,
-      ano: data.getFullYear(),
-      mes: data.getMonth() + 1,
-    },
+    dados: { descricao, valorCentavos, dataPagamento: data, ano, mes },
   };
 }
 

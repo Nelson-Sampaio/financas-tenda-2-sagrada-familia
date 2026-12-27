@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { confirmarAction, recusarAction } from "@/app/admin/actions";
+import {
+  confirmarAction,
+  reativarCasalAction,
+  recusarAction,
+  removerCasalAction,
+} from "@/app/admin/actions";
 import { iniciais } from "@/lib/admin";
 import type { PagamentoAdmin, VisaoAdmin } from "@/lib/admin-server";
 import { formatarData, nomeMes, nomeMesCapitalizado } from "@/lib/painel";
@@ -34,6 +39,57 @@ export function FeedbackAdmin({
     );
   }
   return null;
+}
+
+/** Card do Mês + Card do Ano da Home do admin (v2). */
+export function CardsMesAnoAdmin({ visao }: { visao: VisaoAdmin }) {
+  const { resumo, contadores, resumoAno } = visao;
+  const faltam = Math.max(0, contadores.ativos - contadores.pagos);
+  return (
+    <div className="space-y-3">
+      <section
+        aria-label="Card do mês"
+        className="overflow-hidden rounded-xl bg-primary text-white shadow-lg shadow-primary/20"
+      >
+        <div className="flex items-center justify-between bg-primary-dark px-5 py-3 text-sm">
+          <span className="font-bold">
+            Card do Mês · {nomeMesCapitalizado(visao.mes)} de {visao.ano}
+          </span>
+          <span>
+            {contadores.pagos}/{contadores.ativos} casais
+          </span>
+        </div>
+        <div className="px-5 py-5">
+          <p className="text-sm text-white/80">Saldo do mês</p>
+          <p className="mt-1 text-4xl font-bold tracking-tight">
+            {formatarReais(resumo.saldoCentavos)}
+          </p>
+          <p className="mt-2 text-sm text-white/85">
+            {contadores.ativos} casais no grupo · {faltam}{" "}
+            {faltam === 1 ? "casal faltando" : "casais faltando"} confirmar ·
+            arrecadado {formatarReais(resumo.arrecadadoCentavos)} · gastos −
+            {formatarReais(resumo.despesasCentavos)}
+          </p>
+        </div>
+      </section>
+      <section
+        aria-label="Card do ano"
+        className="rounded-xl border border-line bg-surface p-5"
+      >
+        <p className="text-sm font-bold uppercase tracking-wide text-muted">
+          Card do Ano · {resumoAno.ano}
+        </p>
+        <p className="mt-1 text-3xl font-bold tracking-tight">
+          {formatarReais(resumoAno.saldoCentavos)}
+        </p>
+        <p className="mt-1 text-sm text-muted">
+          Saldo acumulado do ano · arrecadado{" "}
+          {formatarReais(resumoAno.arrecadadoCentavos)} · despesas pagas
+          acumuladas {formatarReais(resumoAno.despesasCentavos)}
+        </p>
+      </section>
+    </div>
+  );
 }
 
 /** Resumo do mês no topo da área do admin. */
@@ -181,7 +237,8 @@ export function TudoConfirmado({ visao }: { visao: VisaoAdmin }) {
 
 export function LinhaCasalAdmin({ item }: { item: PagamentoAdmin }) {
   return (
-    <article className="flex items-center gap-4 rounded-xl border border-line bg-surface p-4">
+    <article className="rounded-xl border border-line bg-surface p-4">
+     <div className="flex items-center gap-4">
       <AvatarCasal nome={item.casalNome} />
       <div className="min-w-0 flex-1">
         <p className="truncate font-bold">{item.casalNome}</p>
@@ -207,6 +264,41 @@ export function LinhaCasalAdmin({ item }: { item: PagamentoAdmin }) {
         <p className="font-bold">{formatarReais(item.valorCentavos)}</p>
         <StatusBadge status={item.status} />
       </div>
+     </div>
+      {item.casalAtivo ? (
+        <details className="mt-2">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center font-bold text-red-700 focus-visible:outline-2 focus-visible:outline-accent">
+            Remover casal
+          </summary>
+          <form
+            action={removerCasalAction}
+            className="mt-2 space-y-3 rounded-lg border border-red-200 bg-red-50 p-4"
+          >
+            <input type="hidden" name="casalId" value={item.casalId} />
+            <p className="text-sm text-red-900">
+              Remover {item.casalNome} do grupo? O casal sai da contagem do
+              mês e o acesso é barrado, mas o histórico financeiro é
+              mantido. Dá para reativar depois.
+            </p>
+            <button
+              type="submit"
+              className="min-h-12 w-full rounded-full bg-red-700 px-5 font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Confirmar remoção
+            </button>
+          </form>
+        </details>
+      ) : (
+        <form action={reativarCasalAction} className="mt-2">
+          <input type="hidden" name="casalId" value={item.casalId} />
+          <button
+            type="submit"
+            className="min-h-12 font-bold text-primary underline focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            Reativar casal no grupo
+          </button>
+        </form>
+      )}
     </article>
   );
 }

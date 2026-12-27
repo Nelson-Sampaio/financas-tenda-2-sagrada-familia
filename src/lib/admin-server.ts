@@ -46,6 +46,13 @@ export interface DespesaAdmin {
   lancadoPorNome: string | null;
 }
 
+export interface ResumoAnoAdmin {
+  ano: number;
+  arrecadadoCentavos: number;
+  despesasCentavos: number;
+  saldoCentavos: number;
+}
+
 export interface VisaoAdmin {
   ano: number;
   mes: number;
@@ -55,6 +62,9 @@ export interface VisaoAdmin {
   aguardando: PagamentoAdmin[];
   casais: PagamentoAdmin[];
   despesas: DespesaAdmin[];
+  /** mês da lista de despesas (v2: pode diferir do mês atual) */
+  despesasRef: { ano: number; mes: number };
+  resumoAno: ResumoAnoAdmin;
 }
 
 export type ResultadoAdmin =
@@ -72,6 +82,13 @@ function montarVisao(
   demonstracao: boolean,
   casais: PagamentoAdmin[],
   despesas: DespesaAdmin[],
+  despesasRef: { ano: number; mes: number } = { ano, mes },
+  resumoAno: ResumoAnoAdmin = {
+    ano,
+    arrecadadoCentavos: 0,
+    despesasCentavos: 0,
+    saldoCentavos: 0,
+  },
 ): VisaoAdmin {
   const pagamentos = casais.map((c) => ({
     id: c.pagamentoId,
@@ -108,10 +125,15 @@ function montarVisao(
     despesas: [...despesas].sort(
       (a, b) => b.dataPagamento.getTime() - a.dataPagamento.getTime(),
     ),
+    despesasRef,
+    resumoAno,
   };
 }
 
-function visaoDemo(agora: Date): VisaoAdmin {
+function visaoDemo(
+  agora: Date,
+  despesasRef: { ano: number; mes: number },
+): VisaoAdmin {
   const ano = agora.getFullYear();
   const mes = agora.getMonth() + 1;
   const estado = estadoDemo();
@@ -132,31 +154,55 @@ function visaoDemo(agora: Date): VisaoAdmin {
       confirmadoPorNome: p.confirmadoPorNome,
     };
   });
+  const pagamentosAno = estado.pagamentos.filter(
+    (p) => p.ano === ano && p.status === "CONFIRMADO",
+  );
+  const despesasAno = estado.despesas.filter((d) => d.ano === ano);
+  const arrecadadoAno = pagamentosAno.reduce((soma, p) => soma + p.valorCentavos, 0);
+  const despesasAnoTotal = despesasAno.reduce((soma, d) => soma + d.valorCentavos, 0);
   return montarVisao(
     ano,
     mes,
     true,
     casais,
-    estado.despesas.filter((d) => d.ano === ano && d.mes === mes),
+    estado.despesas.filter(
+      (d) => d.ano === despesasRef.ano && d.mes === despesasRef.mes,
+    ),
+    despesasRef,
+    {
+      ano,
+      arrecadadoCentavos: arrecadadoAno,
+      despesasCentavos: despesasAnoTotal,
+      saldoCentavos: arrecadadoAno - despesasAnoTotal,
+    },
   );
 }
 
-async function visaoBanco(agora: Date): Promise<VisaoAdmin> {
+async function visaoBanco(
+  agora: Date,
+  despesasRef: { ano: number; mes: number },
+): Promise<VisaoAdmin> {
   const { prisma } = await import("./prisma");
   const ano = agora.getFullYear();
   const mes = agora.getMonth() + 1;
-  const [mensalidade, casaisBanco, despesasBanco] = await Promise.all([
-    prisma.mensalidade.findUnique({
-      where: { ano_mes: { ano, mes } },
-      include: { pagamentos: { include: { confirmadoPor: true } } },
-    }),
-    prisma.casal.findMany({ include: { usuario: true } }),
-    prisma.despesa.findMany({
-      where: { ano, mes },
-      include: { lancadoPor: true },
-      orderBy: { dataPagamento: "desc" },
-    }),
-  ]);
+  const [mensalidade, casaisBanco, despesasBanco, pagamentosAno, despesasAno] =
+    await Promise.all([
+      prisma.mensalidade.findUnique({
+        where: { ano_mes: { ano, mes } },
+        include: { pagamentos: { include: { confirmadoPor: true } } },
+      }),
+      prisma.casal.findMany({ include: { usuario: true } }),
+      prisma.despesa.findMany({
+        where: { ano: despesasRef.ano, mes: despesasRef.mes },
+        include: { lancadoPor: true },
+        orderBy: { dataPagamento: "desc" },
+      }),
+      prisma.pagamento.findMany({
+        where: { status: "CONFIRMADO", mensalidade: { ano } },
+        select: { valorCentavos: true },
+      }),
+      prisma.despesa.findMany({ where: { ano }, select: { valorCentavos: true } }),
+    ]);
   type PagamentoBanco = {
     id: string;
     casalId: string;
@@ -213,14 +259,31 @@ async function visaoBanco(agora: Date): Promise<VisaoAdmin> {
     dataPagamento: d.dataPagamento,
     lancadoPorNome: d.lancadoPor?.nome ?? null,
   }));
-  return montarVisao(ano, mes, false, casais, despesas);
+  const arrecadadoAno = (
+    pagamentosAno as { valorCentavos: number }[]
+  ).reduce((soma, p) => soma + p.valorCentavos, 0);
+  const despesasAnoTotal = (
+    despesasAno as { valorCentavos: number }[]
+  ).reduce((soma, d) => soma + d.valorCentavos, 0);
+  return montarVisao(ano, mes, false, casais, despesas, despesasRef, {
+    ano,
+    arrecadadoCentavos: arrecadadoAno,
+    despesasCentavos: despesasAnoTotal,
+    saldoCentavos: arrecadadoAno - despesasAnoTotal,
+  });
 }
 
-export async function carregarVisaoAdmin(): Promise<VisaoAdmin> {
+export async function carregarVisaoAdmin(
+  despesasRef?: { ano: number; mes: number },
+): Promise<VisaoAdmin> {
   const agora = new Date();
-  if (process.env.DATABASE_URL) return visaoBanco(agora);
-  if (demoDevAtivo()) return visaoDemo(agora);
-  return montarVisao(agora.getFullYear(), agora.getMonth() + 1, false, [], []);
+  const ref = despesasRef ?? {
+    ano: agora.getFullYear(),
+    mes: agora.getMonth() + 1,
+  };
+  if (process.env.DATABASE_URL) return visaoBanco(agora, ref);
+  if (demoDevAtivo()) return visaoDemo(agora, ref);
+  return montarVisao(agora.getFullYear(), agora.getMonth() + 1, false, [], [], ref);
 }
 
 /* ---------------- Confirmar / recusar ---------------- */
@@ -416,7 +479,12 @@ export async function cadastrarCasalAdmin(entrada: {
 
 export async function lancarDespesaAdmin(
   sessao: Sessao,
-  entrada: { descricao: string; valorTexto: string; dataTexto: string },
+  entrada: {
+    descricao: string;
+    valorTexto: string;
+    dataTexto: string;
+    mesReferenciaTexto?: string;
+  },
 ): Promise<ResultadoAdmin> {
   const validacao = validarLancamentoDespesa(entrada);
   if (!validacao.ok) return validacao;
@@ -468,6 +536,44 @@ export async function excluirDespesaAdmin(
     if (indice < 0) return { ok: false, erro: "Despesa não encontrada." };
     estado.despesas.splice(indice, 1);
     return { ok: true, mensagem: "Despesa excluída. O saldo do grupo foi recalculado." };
+  }
+  return SEM_BANCO;
+}
+
+/* ---------------- Remover casal (v2) ----------------
+ * Remover = desativar: sai da contagem do mês e o login é barrado,
+ * mas pagamentos, histórico e cestas permanecem (nada é apagado de
+ * forma destrutiva). Reativar devolve o casal ao grupo. */
+
+export async function definirCasalAtivoAdmin(
+  casalId: string,
+  ativo: boolean,
+): Promise<ResultadoAdmin> {
+  if (process.env.DATABASE_URL) {
+    const { prismaV2 } = await import("./prisma");
+    const casal = await prismaV2().casal.findUnique({
+      where: { id: casalId },
+      select: { nome: true },
+    });
+    if (!casal) return { ok: false, erro: "Casal não encontrado." };
+    await prismaV2().casal.update({ where: { id: casalId }, data: { ativo } });
+    return {
+      ok: true,
+      mensagem: ativo
+        ? `Casal ${casal.nome} reativado no grupo.`
+        : `Casal ${casal.nome} removido do mês (desativado). O histórico financeiro foi mantido.`,
+    };
+  }
+  if (demoDevAtivo()) {
+    const casal = estadoDemo().casais.find((c) => c.id === casalId);
+    if (!casal) return { ok: false, erro: "Casal não encontrado." };
+    casal.ativo = ativo;
+    return {
+      ok: true,
+      mensagem: ativo
+        ? `Casal ${casal.nome} reativado no grupo.`
+        : `Casal ${casal.nome} removido do mês (desativado). O histórico financeiro foi mantido.`,
+    };
   }
   return SEM_BANCO;
 }

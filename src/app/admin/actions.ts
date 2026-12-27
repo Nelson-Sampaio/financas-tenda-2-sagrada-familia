@@ -5,6 +5,7 @@ import { exigirSessao } from "@/lib/auth-server";
 import {
   cadastrarCasalAdmin,
   confirmarPagamentoAdmin,
+  definirCasalAtivoAdmin,
   excluirDespesaAdmin,
   lancarDespesaAdmin,
   recusarPagamentoAdmin,
@@ -48,6 +49,7 @@ export async function lancarDespesaAction(formData: FormData) {
     descricao: String(formData.get("descricao") ?? ""),
     valorTexto: String(formData.get("valor") ?? ""),
     dataTexto: String(formData.get("data") ?? ""),
+    mesReferenciaTexto: String(formData.get("mesReferencia") ?? ""),
   });
   voltar("/admin/despesas", resultado);
 }
@@ -56,4 +58,16 @@ export async function excluirDespesaAction(formData: FormData) {
   await exigirSessao("/admin/despesas");
   const despesaId = String(formData.get("despesaId") ?? "");
   voltar("/admin/despesas", await excluirDespesaAdmin(despesaId));
+}
+
+export async function removerCasalAction(formData: FormData) {
+  await exigirSessao("/admin/casais");
+  const casalId = String(formData.get("casalId") ?? "");
+  voltar("/admin/casais", await definirCasalAtivoAdmin(casalId, false));
+}
+
+export async function reativarCasalAction(formData: FormData) {
+  await exigirSessao("/admin/casais");
+  const casalId = String(formData.get("casalId") ?? "");
+  voltar("/admin/casais", await definirCasalAtivoAdmin(casalId, true));
 }

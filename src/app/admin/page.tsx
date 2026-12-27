@@ -2,13 +2,16 @@ import Link from "next/link";
 import { logoutAction } from "@/app/actions";
 import {
   CardAguardando,
+  CardsMesAnoAdmin,
   FeedbackAdmin,
-  ResumoAdmin,
   TudoConfirmado,
 } from "@/components/admin-ui";
+import { SinoNotificacoes } from "@/components/sino-notificacoes";
 import { AvisoDemonstracao, CabecalhoTela } from "@/components/painel-ui";
 import { exigirSessao } from "@/lib/auth-server";
 import { carregarVisaoAdmin } from "@/lib/admin-server";
+import { contarNaoLidas } from "@/lib/notificacoes";
+import { carregarNotificacoes } from "@/lib/notificacoes-server";
 import { nomeMes } from "@/lib/painel";
 
 /** Confirmar pagamentos (Bloco 6), referências v2 telas 06 e 10. */
@@ -19,6 +22,10 @@ export default async function AdminPage({
 }) {
   const sessao = await exigirSessao("/admin");
   const visao = await carregarVisaoAdmin();
+  const notificacoes = await carregarNotificacoes(sessao, {
+    meuStatus: null,
+    minhaCestaPublicada: false,
+  });
   const { msg, erro } = await searchParams;
   const aguardando = visao.aguardando.length;
 
@@ -33,20 +40,23 @@ export default async function AdminPage({
               : `Tudo confirmado · ${nomeMes(visao.mes)}`
           }
         />
-        <form action={logoutAction}>
-          <button
-            type="submit"
-            className="min-h-12 rounded-lg border border-line bg-surface px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            Sair
-          </button>
-        </form>
+        <div className="flex shrink-0 items-center gap-2">
+          <SinoNotificacoes naoLidas={contarNaoLidas(notificacoes)} />
+          <form action={logoutAction}>
+            <button
+              type="submit"
+              className="min-h-12 rounded-lg border border-line bg-surface px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              Sair
+            </button>
+          </form>
+        </div>
       </div>
 
       <FeedbackAdmin msg={msg} erro={erro} />
       {visao.demonstracao ? <AvisoDemonstracao /> : null}
 
-      <ResumoAdmin visao={visao} />
+      <CardsMesAnoAdmin visao={visao} />
 
       <nav aria-label="Área do administrador" className="grid grid-cols-3 gap-2">
         {[
