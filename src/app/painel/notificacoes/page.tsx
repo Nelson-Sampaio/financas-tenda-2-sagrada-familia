@@ -8,9 +8,13 @@ import {
 import { exigirSessao } from "@/lib/auth-server";
 import { carregarCestasDoMes } from "@/lib/lanche-server";
 import { contarNaoLidas } from "@/lib/notificacoes";
-import { carregarNotificacoes } from "@/lib/notificacoes-server";
+import {
+  carregarNotificacoes,
+  chaveCestaPublicada,
+} from "@/lib/notificacoes-server";
 import { formatarData } from "@/lib/painel";
 import { carregarVisaoPainel } from "@/lib/painel-server";
+import { MarcarLidasAoAbrir } from "@/components/marcar-lidas-ao-abrir";
 import { marcarLidasAction } from "./actions";
 
 /** Sino de notificações (v2): cesta, alergia, pagamento e lembretes. */
@@ -22,19 +26,20 @@ export default async function NotificacoesPage() {
   ]);
   const notificacoes = await carregarNotificacoes(sessao, {
     meuStatus: visao.resumo.meuStatus,
-    minhaCestaPublicada: cestas.minhaCesta?.status === "PUBLICADA",
+    minhaCestaChave: chaveCestaPublicada(cestas.minhaCesta),
   });
   const naoLidas = contarNaoLidas(notificacoes);
 
   return (
     <main className="space-y-6">
+      <MarcarLidasAoAbrir temNaoLidas={naoLidas > 0} />
       <CabecalhoTela
         titulo="Notificações"
         subtitulo={
           naoLidas > 0 ? `${naoLidas} não lidas` : "Tudo lido"
         }
       />
-      {notificacoes.some((n) => !n.lida && !n.derivada) ? (
+      {naoLidas > 0 ? (
         <form action={marcarLidasAction}>
           <button
             type="submit"

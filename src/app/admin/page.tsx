@@ -25,7 +25,7 @@ export default async function AdminPage({
   const visao = await carregarVisaoAdmin();
   const notificacoes = await carregarNotificacoes(sessao, {
     meuStatus: null,
-    minhaCestaPublicada: false,
+    minhaCestaChave: null,
   });
   const { msg, erro } = await searchParams;
   const aguardando = visao.aguardando.length;
