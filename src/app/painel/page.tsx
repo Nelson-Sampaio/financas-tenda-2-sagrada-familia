@@ -11,7 +11,10 @@ import { IconeAvancar, IconeSair } from "@/components/icones";
 import { exigirSessao } from "@/lib/auth-server";
 import { carregarCestasDoMes } from "@/lib/lanche-server";
 import { contarNaoLidas } from "@/lib/notificacoes";
-import { carregarNotificacoes } from "@/lib/notificacoes-server";
+import {
+  carregarNotificacoes,
+  chaveCestaPublicada,
+} from "@/lib/notificacoes-server";
 import { DESCRICAO_STATUS, nomeMes } from "@/lib/painel";
 import { carregarVisaoPainel } from "@/lib/painel-server";
 import { saudacaoDoCasal } from "@/lib/perfil";
@@ -29,7 +32,7 @@ export default async function PainelPage() {
   const { resumo, meuPagamento } = visao;
   const notificacoes = await carregarNotificacoes(sessao, {
     meuStatus: resumo.meuStatus,
-    minhaCestaPublicada: cestas.minhaCesta?.status === "PUBLICADA",
+    minhaCestaChave: chaveCestaPublicada(cestas.minhaCesta),
   });
   return (
     <main className="space-y-6">

@@ -107,6 +107,8 @@ export interface EstadoDemo {
   cestas: CestaDemo[];
   alergias: MensagemAlergiaDemo[];
   notificacoes: NotificacaoDemo[];
+  /** chaves de lembretes derivados já lidos, por usuário */
+  leiturasDerivadas: Record<string, string[]>;
   escala: EscalaDemo[];
   contaRecebedora: ContaRecebedora | null;
   senhasDemo: Record<string, string>;
@@ -280,6 +282,7 @@ function estadoInicial(): EstadoDemo {
         lidaPor: [],
       },
     ],
+    leiturasDerivadas: {},
     senhasDemo: {},
     proximoId: 100,
   };

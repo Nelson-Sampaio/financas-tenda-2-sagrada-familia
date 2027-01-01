@@ -16,6 +16,7 @@ import {
   type CestaLike,
 } from "./lanche";
 import {
+  aplicarLeiturasDerivadas,
   contarNaoLidas,
   notificacaoParaUsuario,
   notificacoesDerivadas,
@@ -179,7 +180,7 @@ describe("v2 · notificações", () => {
     const lista = notificacoesDerivadas({
       meuStatus: "PENDENTE",
       mesNome: "dezembro",
-      minhaCestaPublicada: true,
+      minhaCestaChave: "cesta-1-123",
     });
     expect(lista.map((n) => n.tipo)).toEqual([
       "LEMBRETE_CONTRIBUICAO",
@@ -190,9 +191,48 @@ describe("v2 · notificações", () => {
       notificacoesDerivadas({
         meuStatus: "CONFIRMADO",
         mesNome: "dezembro",
-        minhaCestaPublicada: false,
+        minhaCestaChave: null,
       }),
     ).toEqual([]);
+  });
+
+  it("derivado lido não volta a notificar; evento novo notifica", () => {
+    const agora = new Date(2026, 11, 29);
+    const lista = notificacoesDerivadas({
+      meuStatus: "PENDENTE",
+      mesNome: "dezembro",
+      minhaCestaChave: "cesta-1-123",
+      agora,
+    });
+    const lidas = aplicarLeiturasDerivadas(
+      lista,
+      new Set(lista.map((n) => n.id)),
+    );
+    expect(contarNaoLidas(lidas)).toBe(0);
+    expect(lidas.every((n) => n.lida)).toBe(true);
+    // Status novo e mês novo geram chaves novas: notifica de novo.
+    const novas = notificacoesDerivadas({
+      meuStatus: "RECUSADO",
+      mesNome: "dezembro",
+      minhaCestaChave: "cesta-1-456",
+      agora,
+    });
+    expect(
+      contarNaoLidas(
+        aplicarLeiturasDerivadas(novas, new Set(lista.map((n) => n.id))),
+      ),
+    ).toBe(2);
+    const outroMes = notificacoesDerivadas({
+      meuStatus: "PENDENTE",
+      mesNome: "janeiro",
+      minhaCestaChave: null,
+      agora: new Date(2027, 0, 5),
+    });
+    expect(
+      contarNaoLidas(
+        aplicarLeiturasDerivadas(outroMes, new Set(lista.map((n) => n.id))),
+      ),
+    ).toBe(1);
   });
 });
 

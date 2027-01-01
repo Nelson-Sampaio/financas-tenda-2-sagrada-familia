@@ -51,14 +51,16 @@ export function contarNaoLidas(notificacoes: NotificacaoVisao[]): number {
 export function notificacoesDerivadas(entrada: {
   meuStatus: StatusPagamento | null;
   mesNome: string;
-  minhaCestaPublicada: boolean;
+  /** chave da cesta publicada (id + publicação); null sem cesta */
+  minhaCestaChave: string | null;
   agora?: Date;
 }): NotificacaoVisao[] {
+  const periodo = `${(entrada.agora ?? new Date()).getFullYear()}-${(entrada.agora ?? new Date()).getMonth() + 1}`;
   const agora = entrada.agora ?? new Date();
   const lista: NotificacaoVisao[] = [];
   if (entrada.meuStatus && entrada.meuStatus !== "CONFIRMADO") {
     lista.push({
-      id: "derivada-lembrete-contribuicao",
+      id: `derivada-lembrete-contribuicao-${periodo}-${entrada.meuStatus}`,
       tipo: "LEMBRETE_CONTRIBUICAO",
       titulo: "Contribuição mensal",
       texto:
@@ -73,9 +75,9 @@ export function notificacoesDerivadas(entrada: {
       derivada: true,
     });
   }
-  if (entrada.minhaCestaPublicada) {
+  if (entrada.minhaCestaChave) {
     lista.push({
-      id: "derivada-vez-do-lanche",
+      id: `derivada-vez-do-lanche-${entrada.minhaCestaChave}`,
       tipo: "VEZ_DO_LANCHE",
       titulo: "Lanche da reunião",
       texto: "Sua cesta está publicada para o grupo.",
@@ -133,4 +135,19 @@ export function notificacaoDaEscala(entrada: {
     lida: false,
     derivada: true,
   };
+}
+
+/**
+ * Aplica as leituras já registradas aos lembretes derivados: lido
+ * uma vez, não volta a notificar. Evento novo gera chave nova
+ * (outro mês, outro status, outra publicação, outro dia da escala)
+ * e notifica de novo.
+ */
+export function aplicarLeiturasDerivadas(
+  notificacoes: NotificacaoVisao[],
+  chavesLidas: ReadonlySet<string>,
+): NotificacaoVisao[] {
+  return notificacoes.map((n) =>
+    n.derivada && chavesLidas.has(n.id) ? { ...n, lida: true } : n,
+  );
 }
